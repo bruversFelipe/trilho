@@ -40,6 +40,20 @@ Abra `http://localhost:5173` no navegador (ou no celular, na mesma rede, usando
 `npm run dev -- --host`). Na primeira vez, crie uma conta com seu nome + uma
 senha — isso já cria 2 categorias e 2 compromissos de exemplo na semana atual.
 
+## Deploy da API (AWS Lambda)
+
+```bash
+cd server
+npm run deploy
+```
+
+Precisa do AWS CLI autenticado. O script lê `MONGODB_URI` e `JWT_SECRET` de
+`server/.env`, força `DB_NAME=trilho`, publica a stack `trilho-api`
+(`server/infra/template.yaml`) e imprime a URL. Essa URL, sem barra no final, é
+a `VITE_API_URL` do projeto na Vercel (mudou a variável, faça redeploy).
+
+Logs: CloudWatch, grupo `/aws/lambda/trilho-api` (guardados por 7 dias).
+
 ## Conta e autenticação
 
 - No cadastro você digita seu **nome**; o backend deriva um **usuário (slug)**

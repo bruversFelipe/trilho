@@ -122,7 +122,9 @@ está** (decisão de 2026-11-24): presa na semana, no `GoalsPanel`.
 ## Infra e produção
 
 - **App está em produção de verdade**: cliente na Vercel (`trilho.me`), API
-  no Railway, mesmo cluster MongoDB Atlas. `DB_NAME` local é **`trilho_dev`**,
+  numa AWS Lambda (Function URL, stack
+  `trilho-api`, `us-east-1`; publicar com `npm run deploy` em `server/`),
+  mesmo cluster MongoDB Atlas. `DB_NAME` local é **`trilho_dev`**,
   produção usa **`trilho`** — nunca rodar dev local com `DB_NAME=trilho`. Isso
   já aconteceu uma vez (contas de teste criadas via automação local
   apareceram no banco de produção) — mantenha esses dois sempre diferentes.
