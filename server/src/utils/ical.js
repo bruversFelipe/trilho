@@ -17,6 +17,18 @@ export function saoPaulo(date) {
 const dayOf = (time) => time.toString().slice(0, 10); // all-day values have no timezone
 const keyOf = (time) => (time.isDate ? dayOf(time) : time.toJSDate().toISOString());
 
+// Times with no timezone (or one the file doesn't define) are wall-clock Sao Paulo:
+// toJSDate() would read them in the server's zone, which is UTC on Lambda.
+function clock(time) {
+  if (time.zone !== ICAL.Timezone.localTimezone) return saoPaulo(time.toJSDate());
+  const text = time.toString();
+  return { day: text.slice(0, 10), time: text.slice(11, 16) };
+}
+
+// Day of the original occurrence, not its instant: changing the time of a whole
+// series must not look like new events (that would lose what was marked here).
+const occurrenceDay = (time) => (time.isDate ? dayOf(time) : clock(time).day);
+
 // One calendar entry -> the item(s) it puts on the Trilho grid.
 function toItems(event, externalId, start, end) {
   if (event.component.getFirstPropertyValue('status') === 'CANCELLED') return [];
@@ -38,8 +50,8 @@ function toItems(event, externalId, start, end) {
     return items;
   }
 
-  const from = saoPaulo(start.toJSDate());
-  const to = saoPaulo((end || start).toJSDate());
+  const from = clock(start);
+  const to = clock(end || start);
   return [{
     ...base,
     date: parseDateOnly(from.day),
@@ -50,16 +62,16 @@ function toItems(event, externalId, start, end) {
 }
 
 function seriesItems(master, exceptions) {
-  return (limit) => {
+  return (earliest, limit) => {
     const items = [];
     const iterator = master.iterator();
     for (let step = 0; step < MAX_STEPS; step++) {
       const next = iterator.next();
       if (!next || next.toJSDate() > limit) break;
-      const key = keyOf(next);
-      if (exceptions.has(key)) continue; // handled below, wherever it was moved to
+      if (next.toJSDate() < earliest) continue; // cheap skip: feeds hold years of history
+      if (exceptions.has(keyOf(next))) continue; // handled below, wherever it was moved to
       const { startDate, endDate } = master.getOccurrenceDetails(next);
-      items.push(...toItems(master, `${master.uid}|${key}`, startDate, endDate));
+      items.push(...toItems(master, `${master.uid}|${occurrenceDay(next)}`, startDate, endDate));
     }
     return items;
   };
@@ -70,7 +82,6 @@ function seriesItems(master, exceptions) {
 export function parseCalendar(text, { from, to }) {
   const root = new ICAL.Component(ICAL.parse(text));
   if (root.name !== 'vcalendar') throw new Error('Not a VCALENDAR');
-  for (const zone of root.getAllSubcomponents('vtimezone')) ICAL.TimezoneService.register(zone);
 
   const events = root
     .getAllSubcomponents('vevent')
@@ -84,14 +95,15 @@ export function parseCalendar(text, { from, to }) {
     overrides.get(event.uid).set(keyOf(event.recurrenceId), event);
   }
 
+  const earliest = addDays(from, -32); // margin for long all-day occurrences
   const limit = addDays(to, 2); // margin for timezone offsets
   const items = [];
   for (const event of events) {
     if (event.recurrenceId) {
-      const id = `${event.uid}|${keyOf(event.recurrenceId)}`;
+      const id = `${event.uid}|${occurrenceDay(event.recurrenceId)}`;
       items.push(...toItems(event, id, event.startDate, event.endDate));
     } else if (event.isRecurring()) {
-      items.push(...seriesItems(event, overrides.get(event.uid) || new Map())(limit));
+      items.push(...seriesItems(event, overrides.get(event.uid) || new Map())(earliest, limit));
     } else {
       items.push(...toItems(event, event.uid, event.startDate, event.endDate));
     }

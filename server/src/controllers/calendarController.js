@@ -97,7 +97,7 @@ export async function syncUser(userId, fetchImpl) {
 
   const existing = await Task.find({ userId, externalId: { $type: 'string' } });
   const source = createHash('sha256').update(user.gcal.url).digest('hex');
-  const { create, update, remove } = planSync({
+  const { create, update, remove, suspicious } = planSync({
     events,
     existing,
     dismissed: user.gcal.dismissed,
@@ -116,16 +116,18 @@ export async function syncUser(userId, fetchImpl) {
   }
 
   const byId = new Map(existing.map((task) => [String(task._id), task]));
-  for (const { id, fields } of update) {
+  const changedTasks = update.map(({ id, fields }) => {
     const task = byId.get(String(id));
     Object.assign(task, fields, { isGoal: false, isTodo: false });
     disableRecurrence(task);
-    await normalizeTask(task).save();
-  }
+    return normalizeTask(task);
+  });
+  if (changedTasks.length) await Task.bulkSave(changedTasks); // one round trip
 
   if (remove.length) await Task.deleteMany({ _id: { $in: remove }, userId });
 
-  await User.updateOne({ _id: userId }, { 'gcal.lastError': null });
+  const lastError = suspicious ? 'A agenda veio vazia; as tarefas importadas foram mantidas' : null;
+  await User.updateOne({ _id: userId }, { 'gcal.lastError': lastError });
   return create.length + update.length + remove.length > 0;
 }
 

@@ -50,3 +50,8 @@ test('accepts only Google iCal links', () => {
     null,
   ]) assert.equal(isGoogleIcalUrl(bad), false, String(bad));
 });
+
+test('an empty feed does not wipe the imported tasks', () => {
+  const existing = [task(), task({ _id: 't2', externalId: 'b' })];
+  assert.deepEqual(plan({ existing }), { ...none, suspicious: true });
+});

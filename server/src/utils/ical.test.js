@@ -77,3 +77,31 @@ test('uses the VTIMEZONE of the file', () => {
 test('rejects text that is not a calendar', () => {
   assert.throws(() => parseCalendar('<html>erro</html>', window));
 });
+
+test('changing the time of a whole series keeps the occurrence ids', () => {
+  const at = (hour) =>
+    parse(vevent(`DTSTART:20261208T${hour}0000Z`, 'RRULE:FREQ=WEEKLY;COUNT=2')).map((e) => e.externalId);
+  assert.deepEqual(at('14'), at('13'));
+});
+
+test('times without a known timezone are read as Sao Paulo, whatever the server zone', () => {
+  for (const start of ['DTSTART:20261210T220000', 'DTSTART;TZID=Foo/Bar:20261210T220000']) {
+    const [e] = parse(vevent(start));
+    assert.deepEqual([day(e), e.startTime], ['2026-12-10', '22:00']);
+  }
+});
+
+test('occurrences long before the window are not expanded', () => {
+  let formatted = 0;
+  const original = Intl.DateTimeFormat.prototype.formatToParts;
+  Intl.DateTimeFormat.prototype.formatToParts = function (...args) {
+    formatted++;
+    return original.apply(this, args);
+  };
+  try {
+    parse(vevent('DTSTART:20160101T120000Z', 'RRULE:FREQ=DAILY'));
+  } finally {
+    Intl.DateTimeFormat.prototype.formatToParts = original;
+  }
+  assert.ok(formatted < 500, `formatted ${formatted} times`);
+});

@@ -28,6 +28,10 @@ export function planSync({ events, existing, dismissed, source, from, to }) {
     .filter((t) => t.date && t.date >= from && t.date <= to)
     .map((t) => t._id);
 
+  // A calendar that suddenly has nothing is more likely a Google hiccup than
+  // everything being cancelled at once: keep the tasks and report it.
+  if (!events.length && remove.length > 1) return { create, update, remove: [], suspicious: true };
+
   return { create, update, remove };
 }
 
