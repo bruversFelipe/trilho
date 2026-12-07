@@ -38,7 +38,7 @@ Resources:
       Handler: src/lambda.handler
       Code: ../.build/app
       Role: !GetAtt Role.Arn
-      MemorySize: 256
+      MemorySize: 1024 # parsing a large calendar needs memory and CPU (both scale together)
       Timeout: 15
       Environment:
         Variables:

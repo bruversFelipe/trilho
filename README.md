@@ -7,6 +7,7 @@ e categorias.
 
 - **/server** — API em Node.js (Express) + MongoDB (Mongoose)
 - **/client** — Front-end em React + Vite, mobile-first
+- **/mcp** — servidor MCP local para usar o Trilho pelo Claude (ver `mcp/README.md`)
 
 ## Como rodar
 
@@ -98,6 +99,10 @@ Logs: CloudWatch, grupo `/aws/lambda/trilho-api` (guardados por 7 dias).
 | DELETE | `/tasks/:id`                  | sim  | Remove tarefa                                            |
 | PATCH  | `/tasks/:id/complete`         | sim  | Marca/desmarca conclusão (`{ date }` para ocorrência específica) |
 | GET    | `/goals?year=`                | sim  | Metas do ano com progresso calculado (`linkedTotal`, `linkedDone`, `linkedTasks`) |
+| GET    | `/calendar`                   | sim  | Estado da Google Agenda (`connected`, `lastSyncAt`, `lastError`) |
+| PUT    | `/calendar`                   | sim  | Conecta o link iCal secreto (`{ url }`) |
+| DELETE | `/calendar`                   | sim  | Desconecta (as tarefas importadas ficam) |
+| POST   | `/calendar/sync`              | sim  | Sincroniza, no máximo a cada 15 min (`{ changed }`) |
 
 Rotas com "Auth: sim" exigem `Authorization: Bearer <token>` e só enxergam
 dados do próprio usuário (tentar editar/excluir uma tarefa de outra conta

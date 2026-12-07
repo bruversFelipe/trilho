@@ -113,6 +113,22 @@ export function completeTask(id, date, completed) {
   });
 }
 
+export function getCalendar() {
+  return request('/calendar');
+}
+
+export function saveCalendar(url) {
+  return request('/calendar', { method: 'PUT', body: JSON.stringify({ url }) });
+}
+
+export function removeCalendar() {
+  return request('/calendar', { method: 'DELETE' });
+}
+
+export function syncCalendar() {
+  return request('/calendar/sync', { method: 'POST' });
+}
+
 export function getCategories() {
   if (!getToken()) return Promise.resolve([]);
   return request('/categories');

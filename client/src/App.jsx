@@ -7,6 +7,7 @@ import DensityPicker from './components/DensityPicker.jsx';
 import LayoutPicker from './components/LayoutPicker.jsx';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import BacklogView from './components/BacklogView.jsx';
+import CalendarSettings from './components/CalendarSettings.jsx';
 import {
   getCategories,
   getGoals,
@@ -14,6 +15,7 @@ import {
   updateTask,
   deleteTask,
   completeTask,
+  syncCalendar,
   getStoredUsername,
   getStoredName,
   isAuthenticated,
@@ -51,6 +53,7 @@ function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [modalState, setModalState] = useState(null); // { task, defaultDate, forceGoal, backlog } | null
   const [jumpToken, setJumpToken] = useState(0);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [authUser, setAuthUser] = useState(() =>
     isAuthenticated() ? { username: getStoredUsername(), name: getStoredName() } : null
   );
@@ -78,6 +81,23 @@ function App() {
     };
   }, [refreshKey, authUser]);
 
+  // Pull Google Calendar changes on open and when coming back to the tab. Runs in
+  // the background; the server limits how often it really syncs.
+  useEffect(() => {
+    if (!authUser) return;
+    function sync() {
+      if (document.visibilityState !== 'visible') return;
+      syncCalendar()
+        .then(({ changed }) => {
+          if (changed) setRefreshKey((k) => k + 1);
+        })
+        .catch(console.error);
+    }
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [authUser]);
+
   // The API client clears the session and fires this if any request comes back 401
   // (e.g. an old/invalid token) - drop back to the auth modal when that happens.
   useEffect(() => {
@@ -85,6 +105,7 @@ function App() {
       setAuthUser(null);
       setCategories([]);
       setYearGoals([]);
+      setCalendarOpen(false);
     }
     window.addEventListener('trilho:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('trilho:unauthorized', handleUnauthorized);
@@ -105,6 +126,7 @@ function App() {
     setAuthUser(null);
     setCategories([]);
     setYearGoals([]);
+    setCalendarOpen(false);
     bump();
   }
 
@@ -313,6 +335,11 @@ function App() {
               Hoje
             </button>
             {authUser && (
+              <button className="today-btn calendar-btn" onClick={() => setCalendarOpen(true)}>
+                Agenda
+              </button>
+            )}
+            {authUser && (
               <button className="logout-btn" onClick={handleLogout} title={authUser.name || authUser.username}>
                 Sair
               </button>
@@ -354,6 +381,7 @@ function App() {
             )}
             {tab === 'backlog' && (
               <BacklogView
+                onOpenCalendar={() => setCalendarOpen(true)}
                 refreshKey={refreshKey}
                 goals={yearGoals}
                 categories={categories}
@@ -392,6 +420,8 @@ function App() {
             />
           </aside>
         </main>
+
+        {calendarOpen && <CalendarSettings onClose={() => setCalendarOpen(false)} onSynced={bump} />}
 
         {modalState && (
           <TaskModal

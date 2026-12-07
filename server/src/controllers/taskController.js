@@ -4,6 +4,8 @@ import Category from '../models/Category.js';
 import { expandTasks } from '../utils/recurrence.js';
 import { parseDateOnly, timeToMinutes, toDateOnlyString } from '../utils/date.js';
 import { splitBacklog } from '../utils/backlog.js';
+import { normalizeTask } from '../utils/normalizeTask.js';
+import User from '../models/User.js';
 
 const UNCATEGORIZED_COLOR = '#a8a29e';
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -28,74 +30,6 @@ async function fetchOccurrences(userId, rangeStart, rangeEnd) {
   });
 
   return expandTasks(tasks, rangeStart, rangeEnd);
-}
-
-// Turns recurrence off but keeps excludedDates (past detached occurrences).
-function disableRecurrence(task) {
-  task.recurrence = {
-    enabled: false,
-    daysOfWeek: [],
-    endDate: null,
-    excludedDates: task.recurrence?.excludedDates || [],
-  };
-}
-
-// A backlog item ("pendencia") has no day yet, so it can't have a time, repeat,
-// be a ToDo or be a goal. Works on both a plain object (before create) and a
-// Mongoose document (before save), like normalizeTodo.
-function normalizeBacklog(task) {
-  if (task.date) return task;
-  task.date = null;
-  task.allDay = true;
-  task.startTime = null;
-  task.endTime = null;
-  task.isGoal = false;
-  task.isTodo = false;
-  task.goalPeriod = 'week';
-  task.scheduledFromBacklog = false;
-  disableRecurrence(task);
-  return task;
-}
-
-// A ToDo is always a one-off, time-less note on a day - enforce that here so no
-// client payload can turn one into a timed, recurring or goal task. Works on both
-// a plain object (before create) and a Mongoose document (before save).
-function normalizeTodo(task) {
-  if (!task.isTodo) return task;
-  task.allDay = true;
-  task.startTime = null;
-  task.endTime = null;
-  task.isGoal = false;
-  disableRecurrence(task);
-  return task;
-}
-
-// A year goal lives on Jan 1 UTC of its year, all day, never repeats.
-// Anything that isn't a goal is a 'week' period (the default) so the field
-// can't leak into regular tasks.
-function normalizeGoal(task) {
-  if (!task.isGoal) task.goalPeriod = 'week';
-  if (task.goalPeriod !== 'year') return task;
-  task.date = new Date(Date.UTC(new Date(task.date).getUTCFullYear(), 0, 1));
-  task.allDay = true;
-  task.startTime = null;
-  task.endTime = null;
-  task.isTodo = false;
-  disableRecurrence(task);
-  return task;
-}
-
-// Every path that creates/saves a Task goes through here. Goals and recurring
-// tasks can't be linked to a year goal nor sit in "Ficou pra tras".
-function normalizeTask(task) {
-  normalizeBacklog(task);
-  normalizeTodo(task);
-  normalizeGoal(task);
-  if (task.isGoal || task.recurrence?.enabled) {
-    task.scheduledFromBacklog = false;
-    task.goalId = null;
-  }
-  return task;
 }
 
 async function resolveCategory(userId, { category, categoryColor, categoryId }) {
@@ -345,6 +279,11 @@ export async function deleteTask(req, res) {
   // Deleting a year goal keeps its linked tasks - they only lose the link.
   if (task.isGoal && task.goalPeriod === 'year') {
     await Task.updateMany({ userId: req.userId, goalId: task._id }, { $set: { goalId: null } });
+  }
+
+  // An imported event deleted here must not come back on the next sync.
+  if (task.externalId) {
+    await User.updateOne({ _id: req.userId }, { $addToSet: { 'gcal.dismissed': task.externalId } });
   }
 
   await Task.deleteOne({ _id: task._id, userId: req.userId });
