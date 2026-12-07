@@ -1,0 +1,134 @@
+import { createHash } from 'node:crypto';
+import Task from '../models/Task.js';
+import User from '../models/User.js';
+import { parseCalendar, saoPaulo } from '../utils/ical.js';
+import { isGoogleIcalUrl, planSync } from '../utils/calendarSync.js';
+import { disableRecurrence, normalizeTask } from '../utils/normalizeTask.js';
+import { addDays, parseDateOnly } from '../utils/date.js';
+
+const SYNC_INTERVAL_MS = 15 * 60 * 1000;
+const MAX_BYTES = 5 * 1024 * 1024;
+const READ_ERROR = 'Não foi possível ler a agenda';
+
+// The link is a secret: the original error is dropped on purpose, it may contain it.
+export async function fetchFeed(url, fetchImpl = fetch) {
+  try {
+    const res = await fetchImpl(url, { redirect: 'error', signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error();
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of res.body) {
+      size += chunk.length;
+      if (size > MAX_BYTES) throw new Error();
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks).toString('utf8');
+  } catch {
+    throw new Error(READ_ERROR);
+  }
+}
+
+// 7 days back to 90 days ahead of today in Sao Paulo.
+function syncWindow() {
+  const today = parseDateOnly(saoPaulo(new Date()).day);
+  return { from: addDays(today, -7), to: addDays(today, 90) };
+}
+
+const status = (user) => ({
+  connected: !!user?.gcal?.url,
+  lastSyncAt: user?.gcal?.lastSyncAt ?? null,
+  lastError: user?.gcal?.lastError ?? null,
+});
+
+export async function getCalendar(req, res) {
+  res.json(status(await User.findById(req.userId)));
+}
+
+export async function saveCalendar(req, res) {
+  const url = typeof req.body.url === 'string' ? req.body.url.trim() : '';
+  if (!isGoogleIcalUrl(url)) return res.status(400).json({ error: 'Link inválido' });
+  try {
+    parseCalendar(await fetchFeed(url), syncWindow());
+  } catch {
+    return res.status(400).json({ error: READ_ERROR });
+  }
+  const user = await User.findByIdAndUpdate(
+    req.userId,
+    { 'gcal.url': url, 'gcal.lastSyncAt': null, 'gcal.lastError': null },
+    { new: true }
+  );
+  res.json(status(user));
+}
+
+// Imported tasks and the dismissed list stay.
+export async function removeCalendar(req, res) {
+  await User.updateOne(
+    { _id: req.userId },
+    { 'gcal.url': null, 'gcal.lastSyncAt': null, 'gcal.lastError': null }
+  );
+  res.status(204).send();
+}
+
+export async function syncUser(userId, fetchImpl) {
+  // Atomic claim: only one request per interval gets to sync.
+  const user = await User.findOneAndUpdate(
+    {
+      _id: userId,
+      'gcal.url': { $type: 'string' },
+      $or: [
+        { 'gcal.lastSyncAt': null },
+        { 'gcal.lastSyncAt': { $lt: new Date(Date.now() - SYNC_INTERVAL_MS) } },
+      ],
+    },
+    { 'gcal.lastSyncAt': new Date() },
+    { new: true }
+  );
+  if (!user) return false;
+
+  const window = syncWindow();
+  let events;
+  try {
+    events = parseCalendar(await fetchFeed(user.gcal.url, fetchImpl), window);
+  } catch {
+    // Nothing is written to tasks when the feed can't be read.
+    await User.updateOne({ _id: userId }, { 'gcal.lastError': READ_ERROR });
+    return false;
+  }
+
+  const existing = await Task.find({ userId, externalId: { $type: 'string' } });
+  const source = createHash('sha256').update(user.gcal.url).digest('hex');
+  const { create, update, remove } = planSync({
+    events,
+    existing,
+    dismissed: user.gcal.dismissed,
+    source,
+    ...window,
+  });
+
+  if (create.length) {
+    const docs = create.map((event) => normalizeTask({ ...event, userId, externalSource: source }));
+    try {
+      await Task.insertMany(docs, { ordered: false });
+    } catch (err) {
+      const errors = err.writeErrors ?? [err];
+      if (!errors.every((e) => (e.code ?? e.err?.code) === 11000)) throw err;
+    }
+  }
+
+  const byId = new Map(existing.map((task) => [String(task._id), task]));
+  for (const { id, fields } of update) {
+    const task = byId.get(String(id));
+    Object.assign(task, fields, { isGoal: false, isTodo: false });
+    disableRecurrence(task);
+    await normalizeTask(task).save();
+  }
+
+  if (remove.length) await Task.deleteMany({ _id: { $in: remove }, userId });
+
+  await User.updateOne({ _id: userId }, { 'gcal.lastError': null });
+  return create.length + update.length + remove.length > 0;
+}
+
+export async function syncCalendar(req, res) {
+  res.json({ changed: await syncUser(req.userId) });
+}

@@ -119,6 +119,18 @@ está** (decisão de 2026-11-24): presa na semana, no `GoalsPanel`.
 - `POST /tasks` sem `date` (ou `date: null`) cria pendência. `goalId` opcional
   em `POST`/`PUT`.
 
+## Google Agenda (link iCal, mão única)
+
+Decisões de 2026-12-07 (spec em `docs/superpowers/specs/`). Cada ocorrência
+vira uma `Task` avulsa com `externalId`.
+
+- Do Google (sobrescritos a cada sync): título, data, horário, dia inteiro.
+  Do Trilho (nunca tocados): concluído, categoria, meta do ano e a descrição
+  depois da criação.
+- Janela de hoje −7 a +90 dias, fuso `America/Sao_Paulo`. Cancelado no Google
+  some; excluído no Trilho não volta (`User.gcal.dismissed`).
+- O link é segredo: nunca volta para o client nem aparece em log ou erro.
+
 ## Infra e produção
 
 - **App está em produção de verdade**: cliente na Vercel (`trilho.me`), API

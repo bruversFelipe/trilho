@@ -35,10 +35,20 @@ const taskSchema = new mongoose.Schema(
       excludedDates: { type: [Date], default: [] },
     },
 
+    // Set only on tasks imported from Google Calendar
+    externalId: { type: String, default: null },
+    externalSource: { type: String, default: null }, // hash of the link it came from
+
     completed: { type: Boolean, default: false },
     completedDates: { type: [Date], default: [] },
   },
   { timestamps: true }
+);
+
+// Two syncs at once can't import the same event twice.
+taskSchema.index(
+  { userId: 1, externalId: 1 },
+  { unique: true, partialFilterExpression: { externalId: { $type: 'string' } } }
 );
 
 export default mongoose.model('Task', taskSchema);

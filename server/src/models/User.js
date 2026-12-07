@@ -7,6 +7,13 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true, trim: true, lowercase: true },
   passwordHash: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
+  // Google Calendar link (see calendarController). `url` is a secret: never send it back or log it.
+  gcal: {
+    url: { type: String, default: null },
+    lastSyncAt: { type: Date, default: null },
+    lastError: { type: String, default: null },
+    dismissed: { type: [String], default: [] }, // externalIds deleted in Trilho
+  },
 });
 
 export default mongoose.model('User', userSchema);

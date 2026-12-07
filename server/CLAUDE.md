@@ -54,7 +54,7 @@ memória por `utils/recurrence.js` (`expandTasks`) toda vez que
 
 ## Formato de cada tipo de Task: `normalizeTask`
 
-`normalizeTask` em `taskController.js` roda em `createTask`, `updateTask` e
+`normalizeTask` em `utils/normalizeTask.js` roda em `createTask`, `updateTask` e
 `detachOccurrence`. **Todo caminho novo que cria/salva `Task` precisa passar
 por ele.** Funciona em objeto puro (antes do create) e em documento Mongoose
 (antes do save). A cadeia, nesta ordem:
@@ -84,6 +84,13 @@ Recorrência desligada sempre por `disableRecurrence`, que preserva
 - `GET /tasks/backlog` fica registrada antes de qualquer `GET /:id` futuro em
   `taskRoutes`. Regras puras em `utils/backlog.js` (`splitBacklog`) e
   `utils/goals.js` (`withProgress`).
+
+## Google Agenda
+
+`utils/ical.js` (feed → ocorrências) e `utils/calendarSync.js` (diferença) são
+puros; `controllers/calendarController.js` busca e aplica. Feed ilegível não
+escreve nada em `Task`. A reserva atômica em `User.gcal.lastSyncAt` e o índice
+único `{ userId, externalId }` evitam duplicata.
 
 ## Autenticação
 
