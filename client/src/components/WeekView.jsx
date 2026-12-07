@@ -46,7 +46,18 @@ export default function WeekView({
   const { tasks } = useTasksForRange(weekStart, weekEnd, refreshKey);
   const days = useMemo(() => getDays(weekStart, dayCount), [weekStart, dayCount]);
   const rootRef = useRef(null);
-  const headerRef = useRef(null);
+  const daybarRef = useRef(null);
+  const stripRef = useRef(null);
+  // Where the visible hour grid starts, for drag auto-scroll: below the all-day strip
+  // (pinned on desktop) or, once that has scrolled away on mobile, below the day bar.
+  const headerRef = useRef({
+    getBoundingClientRect: () => ({
+      bottom: Math.max(
+        daybarRef.current.getBoundingClientRect().bottom,
+        stripRef.current.getBoundingClientRect().bottom
+      ),
+    }),
+  });
   const gridRef = useRef(null);
 
   const { displayTasks, dragState, announcement, hintId, getBlockProps, getHandleProps } = useTaskDrag({
@@ -83,7 +94,8 @@ export default function WeekView({
         Use as setas para mover, Enter para confirmar e Esc para cancelar.
       </span>
 
-      <div className="week-daybar week-sticky-header" ref={headerRef}>
+      <div className="week-header">
+      <div className="week-daybar" ref={daybarRef}>
         <div className="time-gutter-spacer" />
         {days.map((day) => (
           <div key={dateKey(day)} className={`week-daybar-cell${isToday(day) ? ' is-today' : ''}`}>
@@ -93,7 +105,7 @@ export default function WeekView({
         ))}
       </div>
 
-        <div className="week-allday">
+        <div className="week-allday" ref={stripRef}>
           <div className="time-gutter-spacer" />
           {days.map((day, dayIndex) => {
             const key = dateKey(day);
@@ -191,6 +203,8 @@ export default function WeekView({
               </div>
             );
           })}
+      </div>
+
       </div>
 
       <div className="week-grid-scroll">

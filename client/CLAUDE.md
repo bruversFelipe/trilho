@@ -35,8 +35,8 @@ entre eles.
 - Faixa do topo da semana (`.week-allday`, dentro do `WeekView`): chips "dia
   todo" primeiro, depois ToDos (`isTodo`, ordem de `createdAt`). **Mostra tudo**,
   sem limite nem "+N mais" (decisão de 2026-12-07), com título quebrando linha.
-  A faixa rola com a página; só `.week-daybar` é fixa, e abrir/"Hoje" para no
-  topo do período (não mais nas 6h).
+  No desktop dias + faixa ficam fixos (`.week-header`); no celular só
+  `.week-daybar`. Abrir/"Hoje" para nas **6h** nos dois (pedido do usuário).
   `TodoQuickAdd.jsx` é o "+ todo" de cada coluna (input inline; Enter salva e
   continua aberto). ToDo é editado no `TaskModal` em modo enxuto (título,
   descrição, categoria, meta do ano, data) e nunca é criado pelo modal — a

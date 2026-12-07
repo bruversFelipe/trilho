@@ -19,11 +19,17 @@ function anchorFor(mode, dayCount) {
   return dayCount === 7 ? startOfWeek : (d) => d;
 }
 
-/** Scrolls `container` to the top of `periodEl` (day-bar and all-day items first),
- * or in the list layout to the focused day inside it. */
+/** Scrolls `container` to the focused day (list layout), to 6am just below the
+ * pinned header (week grid - most days start around there) or to the top of
+ * `periodEl` (month). */
 function scrollToPeriod(container, periodEl, dayKey) {
-  const target = periodEl.querySelector(`[data-day="${dayKey}"]`) || periodEl;
-  container.scrollTop += target.getBoundingClientRect().top - container.getBoundingClientRect().top;
+  const hour = periodEl.querySelector('[data-hour="6"]');
+  const target = hour || periodEl.querySelector(`[data-day="${dayKey}"]`) || periodEl;
+  // The wrapper is only a box on desktop; on mobile just the day bar is pinned.
+  const pinned = hour
+    ? periodEl.querySelector('.week-header').offsetHeight || periodEl.querySelector('.week-daybar').offsetHeight
+    : 0;
+  container.scrollTop += target.getBoundingClientRect().top - container.getBoundingClientRect().top - pinned;
 }
 
 export default function CalendarScroller({

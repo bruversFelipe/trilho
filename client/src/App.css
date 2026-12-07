@@ -266,14 +266,18 @@
   grid-template-columns: 36px repeat(var(--day-count, 7), minmax(0, 1fr));
 }
 
-.week-sticky-header {
+/* Mobile: only the day bar is pinned (the all-day strip can be taller than the
+   screen). `contents` lets it stick across the whole week, not just this wrapper.
+   Desktop pins the wrapper, strip included (see the 900px query below). */
+.week-header {
+  display: contents;
+}
+
+.week-daybar {
   position: sticky;
   top: 0;
   z-index: 5;
   background: var(--surface);
-}
-
-.week-daybar {
   padding: 0 8px;
   border-bottom: 1px solid var(--border);
 }
@@ -1166,6 +1170,14 @@ body.is-task-dragging {
      is a mobile-only affordance. */
   .density-picker {
     display: none;
+  }
+
+  .week-header {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--surface);
   }
 
   .goals-sidebar {
