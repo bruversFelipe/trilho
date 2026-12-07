@@ -1354,6 +1354,39 @@ body.is-task-dragging {
   padding: 8px 4px;
 }
 
+/* ---- Google Calendar ---- */
+/* No room for "Agenda" in the header on narrow screens: it moves to the end of
+   the Pendencias tab. */
+.calendar-link {
+  display: none;
+  align-self: flex-start;
+}
+
+@media (max-width: 640px) {
+  .calendar-btn {
+    display: none;
+  }
+
+  .calendar-link {
+    display: block;
+  }
+}
+
+.calendar-note {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.calendar-steps {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.calendar-error {
+  font-size: 13px;
+  color: #dc2626;
+}
+
 /* ---- Auth modal ---- */
 .auth-hero {
   display: flex;

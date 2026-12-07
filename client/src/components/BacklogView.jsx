@@ -23,6 +23,7 @@ export default function BacklogView({
   onAddPending,
   onAddYearGoal,
   onMoveToBacklog,
+  onOpenCalendar,
 }) {
   const { pending, overdue, loading } = useBacklog(refreshKey);
   const currentYear = today().getUTCFullYear();
@@ -211,6 +212,9 @@ export default function BacklogView({
         inputClassName="backlog-add-input"
         onAdd={(title) => onAddPending(title, filterCategory)}
       />
+      <button type="button" className="link-btn calendar-link" onClick={onOpenCalendar}>
+        Google Agenda
+      </button>
     </section>
   );
 }

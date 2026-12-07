@@ -76,6 +76,10 @@ entre eles.
     outro ano" em vez de ser perdido no save.
   - **"Voltar pras pendencias"** quando `task.scheduledFromBacklog` (manda o
     payload com `date: null`).
+- `CalendarSettings.jsx` — modal que conecta ou desconecta a Google Agenda.
+  Abre pelo botão "Agenda" do header; até 640px o header não tem espaço e a
+  entrada é o link no fim da aba Pendências. O `App` chama `POST /calendar/sync` ao autenticar
+  e quando a aba volta a ficar visível.
 - `layout.js` (`layoutDayEvents`) — algoritmo de divisão de colunas pra
   tarefas com horário sobreposto (mesmo princípio do Google Calendar:
   clusters de sobreposição, cada tarefa vira `{ col, totalCols }`).
