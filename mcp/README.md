@@ -1,7 +1,8 @@
 # Trilho MCP
 
 Usa o Trilho conversando com o Claude: ver o dia, a semana, as pendências e as
-metas do ano, anotar itens e marcar como concluído. Não edita nem exclui.
+metas do ano, anotar itens, marcar como concluído e mudar de dia (em tarefa
+recorrente, só aquela ocorrência). Não faz outras edições nem exclui.
 
 ```bash
 cd mcp
