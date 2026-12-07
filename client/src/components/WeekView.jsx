@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import {
   addDays,
   dateKey,
@@ -11,7 +11,7 @@ import {
 } from '../utils/date.js';
 import { useTasksForRange } from '../hooks/useTasksForRange.js';
 import { useTaskDrag } from '../hooks/useTaskDrag.js';
-import { dragKind } from '../utils/drag.js';
+import { groupByDay } from '../utils/agenda.js';
 import { layoutDayEvents } from '../utils/layout.js';
 import NotesIcon from './NotesIcon.jsx';
 import NowIndicator from './NowIndicator.jsx';
@@ -20,10 +20,6 @@ import TodoQuickAdd from './TodoQuickAdd.jsx';
 const ROW_HEIGHT = 52; // px per hour
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const SNAP_MINUTES = 30;
-// Max all-day chips + todos shown per column before "+N mais", so one busy day
-// doesn't stretch the whole strip (every column shares the row height).
-const STRIP_LIMIT = 3;
-
 /** Where a timed task is drawn in its day column (a task with no end is drawn as 1h). */
 function blockGeometry(task) {
   const start = timeToMinutes(task.startTime) ?? 0;
@@ -49,17 +45,9 @@ export default function WeekView({
   const weekEnd = addDays(weekStart, dayCount - 1);
   const { tasks } = useTasksForRange(weekStart, weekEnd, refreshKey);
   const days = useMemo(() => getDays(weekStart, dayCount), [weekStart, dayCount]);
-  const [expandedDays, setExpandedDays] = useState({}); // dateKey -> true when "+N mais" was opened
   const rootRef = useRef(null);
   const headerRef = useRef(null);
   const gridRef = useRef(null);
-
-  // An all-day chip/ToDo dropped on a column already past STRIP_LIMIT would land
-  // hidden behind "+N mais" - open that column so you see where it went.
-  function handleMoveTask(task, patch) {
-    if (dragKind(task) === 'strip') setDayExpanded(patch.date, true);
-    return onMoveTask(task, patch);
-  }
 
   const { displayTasks, dragState, announcement, hintId, getBlockProps, getHandleProps } = useTaskDrag({
     days,
@@ -68,41 +56,11 @@ export default function WeekView({
     rootRef,
     gridRef,
     headerRef,
-    onMoveTask: onMoveTask ? handleMoveTask : undefined,
+    onMoveTask,
   });
   const pointerDragId = dragState?.source === 'pointer' ? dragState.task.occurrenceId : null;
 
-  const byDay = useMemo(() => {
-    const map = {};
-    for (const day of days) map[dateKey(day)] = { timed: [], allDay: [], todos: [] };
-
-    for (const task of displayTasks) {
-      if (task.isGoal) continue;
-      const key = dateKey(task.date);
-      if (!map[key]) continue;
-      if (task.isTodo) {
-        map[key].todos.push(task);
-      } else if (task.allDay || !task.startTime) {
-        map[key].allDay.push(task);
-      } else {
-        map[key].timed.push(task);
-      }
-    }
-    for (const key of Object.keys(map)) {
-      map[key].todos.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-    }
-    return map;
-  }, [displayTasks, days]);
-
-  function setDayExpanded(key, expanded) {
-    setExpandedDays((prev) => ({ ...prev, [key]: expanded }));
-  }
-
-  function handleAddTodo(day, title) {
-    // Keep what was just typed visible even if the column is past STRIP_LIMIT.
-    setDayExpanded(dateKey(day), true);
-    onAddTodo(day, title);
-  }
+  const byDay = useMemo(() => groupByDay(displayTasks, days), [displayTasks, days]);
 
   function handleSlotClick(e, day, hour) {
     if (!onCreateAt) return;
@@ -125,16 +83,15 @@ export default function WeekView({
         Use as setas para mover, Enter para confirmar e Esc para cancelar.
       </span>
 
-      <div className="week-sticky-header" ref={headerRef}>
-        <div className="week-daybar">
-          <div className="time-gutter-spacer" />
-          {days.map((day) => (
-            <div key={dateKey(day)} className={`week-daybar-cell${isToday(day) ? ' is-today' : ''}`}>
-              <span className="weekday-name">{WEEKDAY_LABELS[day.getUTCDay()]}</span>
-              <span className="weekday-num">{day.getUTCDate()}</span>
-            </div>
-          ))}
-        </div>
+      <div className="week-daybar week-sticky-header" ref={headerRef}>
+        <div className="time-gutter-spacer" />
+        {days.map((day) => (
+          <div key={dateKey(day)} className={`week-daybar-cell${isToday(day) ? ' is-today' : ''}`}>
+            <span className="weekday-name">{WEEKDAY_LABELS[day.getUTCDay()]}</span>
+            <span className="weekday-num">{day.getUTCDate()}</span>
+          </div>
+        ))}
+      </div>
 
         <div className="week-allday">
           <div className="time-gutter-spacer" />
@@ -142,12 +99,6 @@ export default function WeekView({
             const key = dateKey(day);
             const chips = byDay[key]?.allDay || [];
             const todos = byDay[key]?.todos || [];
-            const total = chips.length + todos.length;
-            const expanded = !!expandedDays[key];
-            // The limit is shared: all-day chips first, todos fill whatever room is left.
-            const visibleChips = expanded ? chips : chips.slice(0, STRIP_LIMIT);
-            const visibleTodos = expanded ? todos : todos.slice(0, Math.max(0, STRIP_LIMIT - chips.length));
-            const hiddenCount = total - visibleChips.length - visibleTodos.length;
 
             return (
               <div
@@ -157,7 +108,7 @@ export default function WeekView({
                 }`}
                 data-strip-cell={dayIndex}
               >
-                {visibleChips.map((task) => (
+                {chips.map((task) => (
                   <div
                     key={task.occurrenceId}
                     className={`chip${task.completed ? ' is-done' : ''}${
@@ -199,7 +150,7 @@ export default function WeekView({
                   </div>
                 ))}
 
-                {visibleTodos.map((task) => (
+                {todos.map((task) => (
                   <div
                     key={task.occurrenceId}
                     className={`todo-item${task.completed ? ' is-done' : ''}${
@@ -236,22 +187,10 @@ export default function WeekView({
                   </div>
                 ))}
 
-                {hiddenCount > 0 && (
-                  <button type="button" className="strip-more" onClick={() => setDayExpanded(key, true)}>
-                    +{hiddenCount} mais
-                  </button>
-                )}
-                {expanded && total > STRIP_LIMIT && (
-                  <button type="button" className="strip-more" onClick={() => setDayExpanded(key, false)}>
-                    mostrar menos
-                  </button>
-                )}
-
-                {onAddTodo && <TodoQuickAdd onAdd={(title) => handleAddTodo(day, title)} />}
+                {onAddTodo && <TodoQuickAdd onAdd={(title) => onAddTodo(day, title)} />}
               </div>
             );
           })}
-        </div>
       </div>
 
       <div className="week-grid-scroll">

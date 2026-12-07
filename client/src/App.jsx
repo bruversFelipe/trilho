@@ -4,6 +4,8 @@ import GoalsPanel from './components/GoalsPanel.jsx';
 import TaskModal from './components/TaskModal.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import DensityPicker from './components/DensityPicker.jsx';
+import LayoutPicker from './components/LayoutPicker.jsx';
+import { useMediaQuery } from './hooks/useMediaQuery.js';
 import BacklogView from './components/BacklogView.jsx';
 import {
   getCategories,
@@ -27,6 +29,8 @@ function loadStoredDayCount() {
   return [1, 3, 7].includes(stored) ? stored : 7;
 }
 
+const LAYOUT_KEY = 'trilho:weekLayout'; // mobile week layout: 'list' (default) / 'grid'
+
 function App() {
   const [tab, setTab] = useState('week'); // 'week' | 'month' | 'goals' | 'backlog'
   const [focusDate, setFocusDate] = useState(() => today());
@@ -37,6 +41,9 @@ function App() {
   // persisted per-device so it sticks across reloads. Ignored at desktop widths (CSS
   // hides the picker there and the week view always renders 7 days regardless).
   const [dayCount, setDayCount] = useState(loadStoredDayCount);
+  const [layout, setLayout] = useState(() => (localStorage.getItem(LAYOUT_KEY) === 'grid' ? 'grid' : 'list'));
+  const isMobile = useMediaQuery('(max-width: 899px)');
+  const weekMode = isMobile && layout === 'list' ? 'list' : 'week';
   const [categories, setCategories] = useState([]);
   // Year goals of the current and the next year, with computed progress - feed the
   // Pendencias tab and the goal select in the task modal.
@@ -265,6 +272,11 @@ function App() {
     localStorage.setItem(DAY_COUNT_KEY, String(n));
   }
 
+  function handleSetLayout(value) {
+    setLayout(value);
+    localStorage.setItem(LAYOUT_KEY, value);
+  }
+
   function handleGoToday() {
     setFocusDate(today());
     setVisibleWeekStart(startOfWeek(today()));
@@ -310,10 +322,12 @@ function App() {
 
         <main className="app-main">
           <div className="calendar-pane">
-            {tab === 'week' && <DensityPicker value={dayCount} onChange={handleSetDayCount} />}
+            {tab === 'week' && isMobile && <LayoutPicker value={layout} onChange={handleSetLayout} />}
+            {tab === 'week' && weekMode === 'week' && <DensityPicker value={dayCount} onChange={handleSetDayCount} />}
             {tab === 'week' && (
               <CalendarScroller
-                mode="week"
+                key={weekMode}
+                mode={weekMode}
                 focusDate={focusDate}
                 dayCount={dayCount}
                 jumpToken={jumpToken}
@@ -328,6 +342,7 @@ function App() {
             )}
             {tab === 'month' && (
               <CalendarScroller
+                key="month"
                 mode="month"
                 focusDate={focusDate}
                 jumpToken={jumpToken}

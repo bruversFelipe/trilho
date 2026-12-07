@@ -263,7 +263,7 @@
   display: grid;
   /* --day-count is set inline on .week-block (defaults to 7, the full week) so the
      mobile "dia"/"3 dias" densities can narrow the grid without extra CSS rules. */
-  grid-template-columns: 36px repeat(var(--day-count, 7), 1fr);
+  grid-template-columns: 36px repeat(var(--day-count, 7), minmax(0, 1fr));
 }
 
 .week-sticky-header {
@@ -315,6 +315,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   padding: 0 2px;
 }
 
@@ -373,9 +374,7 @@
 
 .chip-title {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* ToDos share the all-day strip with .chip but read as plain notes: no fill, square
@@ -428,12 +427,9 @@
 
 .todo-title {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-.strip-more,
 .todo-add {
   padding: 1px 3px;
   font-size: 9px;
@@ -441,12 +437,7 @@
   color: var(--text-dim);
 }
 
-.strip-more {
-  font-weight: 600;
-}
-
-.todo-add:hover,
-.strip-more:hover {
+.todo-add:hover {
   color: var(--text);
 }
 
@@ -454,12 +445,12 @@
    display, so its space stays reserved and the strip doesn't jump on hover.
    Touch devices have no hover, so there it's always visible. */
 @media (hover: hover) {
-  .todo-add {
+  .week-allday .todo-add {
     opacity: 0;
   }
 
   .week-allday:hover .todo-add,
-  .todo-add:focus-visible {
+  .week-allday .todo-add:focus-visible {
     opacity: 1;
   }
 }
@@ -530,6 +521,76 @@
 
 .task-block.is-done {
   opacity: 0.55;
+}
+
+/* ---- Mobile "Lista" layout (ListView): reuses .chip / .todo-item, bigger ---- */
+.agenda-day {
+  padding: 10px 12px 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.agenda-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agenda-today {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 11px;
+}
+
+.agenda-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda .chip,
+.agenda .todo-item {
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.agenda .todo-item {
+  border-left: 3px solid transparent;
+}
+
+.agenda .chip-check,
+.agenda .todo-check {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+
+.agenda .chip-body,
+.agenda .todo-body {
+  gap: 8px;
+}
+
+.agenda-time {
+  flex-shrink: 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.agenda .todo-add,
+.agenda .todo-add-input {
+  margin-top: 4px;
+  padding: 6px 10px;
+  font-size: 13px;
 }
 
 /* ---- Drag and drop (useTaskDrag) ---- */

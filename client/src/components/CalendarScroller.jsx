@@ -2,34 +2,28 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, addMonths, dateKey, startOfMonth, startOfWeek } from '../utils/date.js';
 import WeekView from './WeekView.jsx';
 import MonthView from './MonthView.jsx';
-
-const DEFAULT_WEEK_SCROLL_HOUR = 6; // land on 6am, not midnight - most people's day starts around there
+import ListView from './ListView.jsx';
 
 /** Week mode's step/anchor depend on `dayCount` (the mobile "dia"/"3 dias"/"semana"
  * density - see DensityPicker): a full week always snaps to Sunday so it reads as
  * "the" week, but the narrower densities step by their own size starting from
  * whatever day is focused, with no week alignment (confirmed behavior, not a bug). */
 function stepFor(mode, dayCount) {
+  if (mode === 'list') return (d, n) => addDays(d, 7 * n);
   return mode === 'week' ? (d, n) => addDays(d, dayCount * n) : (d, n) => addMonths(d, n);
 }
 
 function anchorFor(mode, dayCount) {
+  if (mode === 'list') return startOfWeek;
   if (mode !== 'week') return startOfMonth;
   return dayCount === 7 ? startOfWeek : (d) => d;
 }
 
-/** Scrolls `container` so `periodEl` (or, in week mode, its 6am row) sits just
- * below that period's sticky header (day-bar + all-day row), instead of
- * jumping to midnight. */
-function scrollToPeriod(container, periodEl, mode) {
-  const anchor = mode === 'week' ? periodEl.querySelector(`[data-hour="${DEFAULT_WEEK_SCROLL_HOUR}"]`) : null;
-  const target = anchor || periodEl;
-  const stickyHeader = periodEl.querySelector('.week-sticky-header');
-  const headerOffset = stickyHeader ? stickyHeader.getBoundingClientRect().height : 0;
-
-  const containerRect = container.getBoundingClientRect();
-  const targetRect = target.getBoundingClientRect();
-  container.scrollTop += targetRect.top - containerRect.top - headerOffset;
+/** Scrolls `container` to the top of `periodEl` (day-bar and all-day items first),
+ * or in the list layout to the focused day inside it. */
+function scrollToPeriod(container, periodEl, dayKey) {
+  const target = periodEl.querySelector(`[data-day="${dayKey}"]`) || periodEl;
+  container.scrollTop += target.getBoundingClientRect().top - container.getBoundingClientRect().top;
 }
 
 export default function CalendarScroller({
@@ -57,6 +51,10 @@ export default function CalendarScroller({
   });
 
   const containerRef = useRef(null);
+  const contentRef = useRef(null);
+  // True from a (re)center until the user touches the calendar: tasks load after the
+  // first scroll and grow the days above the target, so it has to be put back.
+  const pinnedRef = useRef(true);
   const topSentinelRef = useRef(null);
   const bottomSentinelRef = useRef(null);
   const periodRefs = useRef({});
@@ -84,6 +82,7 @@ export default function CalendarScroller({
     const base = anchor(focusDate);
     centerKeyRef.current = dateKey(base);
     pendingCenterRef.current = true;
+    pinnedRef.current = true;
     setPeriods([step(base, -1), base, step(base, 1), step(base, 2)]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dateKey(focusDate), jumpToken, dayCount, mode]);
@@ -92,7 +91,7 @@ export default function CalendarScroller({
     if (pendingCenterRef.current && containerRef.current) {
       const target = periodRefs.current[centerKeyRef.current];
       if (target) {
-        scrollToPeriod(containerRef.current, target, mode);
+        scrollToPeriod(containerRef.current, target, lastFocusKeyRef.current);
         pendingCenterRef.current = false;
         return;
       }
@@ -103,6 +102,26 @@ export default function CalendarScroller({
       prependAdjustRef.current = null;
     }
   }, [periods]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const observer = new ResizeObserver(() => {
+      const target = periodRefs.current[centerKeyRef.current];
+      if (pinnedRef.current && target) scrollToPeriod(container, target, lastFocusKeyRef.current);
+    });
+    observer.observe(contentRef.current);
+
+    const unpin = () => {
+      pinnedRef.current = false;
+    };
+    const events = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+    events.forEach((name) => container.addEventListener(name, unpin, { passive: true }));
+
+    return () => {
+      observer.disconnect();
+      events.forEach((name) => container.removeEventListener(name, unpin));
+    };
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -181,11 +200,12 @@ export default function CalendarScroller({
     };
   }, [onVisiblePeriodChange]);
 
-  const View = mode === 'week' ? WeekView : MonthView;
-  const propName = mode === 'week' ? 'weekStart' : 'monthStart';
+  const View = { week: WeekView, list: ListView, month: MonthView }[mode];
+  const propName = mode === 'month' ? 'monthStart' : 'weekStart';
 
   return (
     <div className="calendar-scroller" ref={containerRef}>
+      <div ref={contentRef}>
       <div ref={topSentinelRef} className="scroll-sentinel" />
       {periods.map((periodStart) => {
         const key = dateKey(periodStart);
@@ -206,6 +226,7 @@ export default function CalendarScroller({
         );
       })}
       <div ref={bottomSentinelRef} className="scroll-sentinel" />
+      </div>
     </div>
   );
 }

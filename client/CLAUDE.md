@@ -33,9 +33,10 @@ entre eles.
   chama `useTasksForRange` internamente (não recebem tasks via prop).
   `WeekView` aceita `dayCount` (1/3/7 dias, default 7).
 - Faixa do topo da semana (`.week-allday`, dentro do `WeekView`): chips "dia
-  todo" primeiro, depois ToDos (`isTodo`, ordem de `createdAt`). Limite de
-  `STRIP_LIMIT` (3) itens somando os dois, além disso "+N mais" expande só
-  aquela coluna — existe porque todas as colunas dividem a altura da linha.
+  todo" primeiro, depois ToDos (`isTodo`, ordem de `createdAt`). **Mostra tudo**,
+  sem limite nem "+N mais" (decisão de 2026-12-07), com título quebrando linha.
+  A faixa rola com a página; só `.week-daybar` é fixa, e abrir/"Hoje" para no
+  topo do período (não mais nas 6h).
   `TodoQuickAdd.jsx` é o "+ todo" de cada coluna (input inline; Enter salva e
   continua aberto). ToDo é editado no `TaskModal` em modo enxuto (título,
   descrição, categoria, meta do ano, data) e nunca é criado pelo modal — a
@@ -43,6 +44,10 @@ entre eles.
   Agendar (ver `TaskModal` abaixo). `TodoQuickAdd` aceita `label`,
   `placeholder`, `buttonClassName` e `inputClassName` (defaults = "+ todo" da
   semana); a aba Pendências reusa ele pra "+ Pendencia" e "+ Meta do ano".
+- `ListView.jsx` — visão "Lista" do celular (<900px, padrão; `LayoutPicker`,
+  `localStorage` `trilho:weekLayout`): dias empilhados, um bloco por semana
+  (`CalendarScroller mode="list"`), sem arrastar. Agrupamento por dia é o
+  `groupByDay` de `utils/agenda.js`, o mesmo da Grade.
 - `BacklogView.jsx` — aba "Pendencias" (4ª aba). De cima pra baixo: "Metas de
   {ano}" (segmentado ano atual/seguinte, barra de progresso
   `linkedDone/linkedTotal` vinda do servidor), "Ficou pra tras" (só aparece
