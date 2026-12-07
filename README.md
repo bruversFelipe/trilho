@@ -7,6 +7,7 @@ e categorias.
 
 - **/server** — API em Node.js (Express) + MongoDB (Mongoose)
 - **/client** — Front-end em React + Vite, mobile-first
+- **/mcp** — servidor MCP local para usar o Trilho pelo Claude (ver `mcp/README.md`)
 
 ## Como rodar
 
