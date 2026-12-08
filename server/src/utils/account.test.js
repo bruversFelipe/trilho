@@ -25,3 +25,10 @@ test('accounts without e-mail never collide on the unique index', () => {
   assert.deepEqual(options.partialFilterExpression, { email: { $type: 'string' } });
   assert.equal(new User({ name: 'a', username: 'a', passwordHash: 'h' }).email, undefined);
 });
+
+test('a huge crafted e-mail is rejected quickly', () => {
+  const start = performance.now();
+  assert.equal(normalizeEmail(`a@${'.'.repeat(60_000)} x`), null);
+  assert.equal(normalizeEmail(`${'a'.repeat(250)}@x.com`), null); // over the 254 limit
+  assert.ok(performance.now() - start < 100);
+});

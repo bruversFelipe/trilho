@@ -4,6 +4,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function normalizeEmail(value) {
   if (typeof value !== 'string') return null;
   const email = value.trim().toLowerCase();
+  // The length check comes first: the pattern gets slow on huge crafted input.
+  if (email.length > 254) return null;
   return EMAIL_RE.test(email) ? email : null;
 }
 
