@@ -93,3 +93,70 @@ export async function login(req, res) {
 
   res.json({ token: signToken(user), user: publicUser(user) });
 }
+
+export async function getMe(req, res) {
+  const user = await User.findById(req.userId);
+  res.json(publicUser(user));
+}
+
+const passwordMatches = (user, password) =>
+  typeof password === 'string' && bcrypt.compare(password, user.passwordHash);
+
+// Wrong current password is 400, never 401: the client logs out on 401.
+const WRONG_PASSWORD = 'Senha atual incorreta';
+
+export async function updateMe(req, res) {
+  const { name, email, currentPassword } = req.body;
+  const user = await User.findById(req.userId);
+
+  if (name !== undefined) {
+    if (typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'nome invalido' });
+    }
+    user.name = name.trim(); // the username stays as it was
+  }
+
+  if (email !== undefined) {
+    const next = normalizeEmail(email);
+    if (!next) {
+      return res.status(400).json({ error: 'E-mail invalido' });
+    }
+    if (next !== user.email) {
+      // The first e-mail is free; replacing it could hand the account to someone else.
+      if (user.email && !(await passwordMatches(user, currentPassword))) {
+        return res.status(400).json({ error: WRONG_PASSWORD });
+      }
+      if (await User.findOne({ email: next })) {
+        return res.status(409).json({ error: EMAIL_TAKEN });
+      }
+      user.email = next;
+      user.reset = undefined; // a link sent to the old address stops working
+    }
+  }
+
+  try {
+    await user.save();
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+    return res.status(409).json({ error: EMAIL_TAKEN });
+  }
+  res.json(publicUser(user));
+}
+
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.body;
+  const user = await User.findById(req.userId);
+
+  if (!(await passwordMatches(user, currentPassword))) {
+    return res.status(400).json({ error: WRONG_PASSWORD });
+  }
+  if (!isValidNewPassword(newPassword)) {
+    return res.status(400).json({ error: SHORT_PASSWORD });
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, 10);
+  user.passwordVersion = (user.passwordVersion || 0) + 1;
+  user.reset = undefined;
+  await user.save();
+  res.json({ token: signToken(user) });
+}
