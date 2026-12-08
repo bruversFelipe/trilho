@@ -8,6 +8,9 @@ import LayoutPicker from './components/LayoutPicker.jsx';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import BacklogView from './components/BacklogView.jsx';
 import CalendarSettings from './components/CalendarSettings.jsx';
+import CompleteAccountModal from './components/CompleteAccountModal.jsx';
+import ProfileModal from './components/ProfileModal.jsx';
+import ResetPasswordModal from './components/ResetPasswordModal.jsx';
 import {
   getCategories,
   getGoals,
@@ -16,6 +19,9 @@ import {
   deleteTask,
   completeTask,
   syncCalendar,
+  getMe,
+  saveSession,
+  getToken,
   getStoredUsername,
   getStoredName,
   isAuthenticated,
@@ -57,6 +63,24 @@ function App() {
   const [authUser, setAuthUser] = useState(() =>
     isAuthenticated() ? { username: getStoredUsername(), name: getStoredName() } : null
   );
+
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [incompleteAccount, setIncompleteAccount] = useState(null); // account still without e-mail
+  const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get('reset'));
+
+  // Accounts from before e-mails existed must add one. A failed call never locks the app.
+  useEffect(() => {
+    if (!authUser) return;
+    let cancelled = false;
+    getMe()
+      .then((me) => {
+        if (!cancelled) setIncompleteAccount(me.email ? null : me);
+      })
+      .catch(console.error);
+    return () => {
+      cancelled = true;
+    };
+  }, [authUser]);
 
   const loadCategories = useCallback(() => {
     if (!isAuthenticated()) return;
@@ -106,6 +130,8 @@ function App() {
       setCategories([]);
       setYearGoals([]);
       setCalendarOpen(false);
+      setProfileOpen(false);
+      setIncompleteAccount(null);
     }
     window.addEventListener('trilho:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('trilho:unauthorized', handleUnauthorized);
@@ -127,7 +153,22 @@ function App() {
     setCategories([]);
     setYearGoals([]);
     setCalendarOpen(false);
+    setProfileOpen(false);
+    setIncompleteAccount(null);
     bump();
+  }
+
+  // Name or e-mail changed: keep the stored session and the greeting in step.
+  function handleAccountSaved(me) {
+    saveSession({ token: getToken(), user: me });
+    setAuthUser({ username: me.username, name: me.name });
+    setIncompleteAccount(null);
+  }
+
+  // Drops ?reset= so the used link doesn't stay in the address bar.
+  function closeReset() {
+    window.history.replaceState(null, '', window.location.pathname);
+    setResetToken(null);
   }
 
   function handleEditTask(task) {
@@ -305,9 +346,11 @@ function App() {
     setJumpToken((t) => t + 1); // force a scroll-to-current even if the date didn't change
   }
 
+  const locked = !authUser || !!incompleteAccount || !!resetToken;
+
   return (
     <>
-      <div className={`app-shell${authUser ? '' : ' is-locked'}`} aria-hidden={authUser ? undefined : true}>
+      <div className={`app-shell${locked ? ' is-locked' : ''}`} aria-hidden={locked ? true : undefined}>
         <header className="app-header">
           <div className="brand">
             <img src="/logo-mono.svg" alt="" className="brand-mark" />
@@ -340,8 +383,12 @@ function App() {
               </button>
             )}
             {authUser && (
-              <button className="logout-btn" onClick={handleLogout} title={authUser.name || authUser.username}>
-                Sair
+              <button
+                className="logout-btn"
+                onClick={() => setProfileOpen(true)}
+                title={authUser.name || authUser.username}
+              >
+                Perfil
               </button>
             )}
           </div>
@@ -440,7 +487,35 @@ function App() {
         )}
       </div>
 
-      {!authUser && <AuthModal onAuthenticated={handleAuthenticated} />}
+      {profileOpen && (
+        <ProfileModal
+          onClose={() => setProfileOpen(false)}
+          onSaved={handleAccountSaved}
+          onLogout={handleLogout}
+          onOpenCalendar={() => {
+            setProfileOpen(false);
+            setCalendarOpen(true);
+          }}
+        />
+      )}
+
+      {resetToken ? (
+        <ResetPasswordModal
+          token={resetToken}
+          onDone={(user) => {
+            closeReset();
+            setIncompleteAccount(null);
+            handleAuthenticated(user);
+          }}
+          onCancel={closeReset}
+        />
+      ) : !authUser ? (
+        <AuthModal onAuthenticated={handleAuthenticated} />
+      ) : (
+        incompleteAccount && (
+          <CompleteAccountModal account={incompleteAccount} onSaved={handleAccountSaved} onLogout={handleLogout} />
+        )
+      )}
     </>
   );
 }
