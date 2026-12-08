@@ -33,7 +33,15 @@ desalinhamento no cabeçalho da visão Mês do front (que já era fixo
 ## Autenticação e username
 
 JWT **sem expiração** (proposital, é app pessoal), payload
-`{ sub: userId, username }`, sem refresh token nem 2FA. Senha com bcrypt.
+`{ sub: userId, username, v }`, sem refresh token nem 2FA. Senha com bcrypt.
+`v` é a versão da senha (`User.passwordVersion`), conferida no banco a cada
+request: trocar ou redefinir a senha desconecta as outras sessões.
+
+E-mail é obrigatório no cadastro e único; contas antigas sem e-mail veem um
+modal fixo até adicionar. O login recebe `username` com usuário **ou** e-mail
+(o MCP usa esse campo). Senha atual errada é 400, nunca 401 (o client desloga
+em 401). Reset por e-mail (Resend, `RESEND_SECRET`): link
+`${APP_URL}/?reset=`, 1 hora, uso único, resposta igual exista ou não a conta.
 
 **`username` nunca é digitado pelo usuário**, é sempre `slugify(name)`
 calculado no backend (nunca confiar em slug vindo do client). Front só faz

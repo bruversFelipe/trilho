@@ -96,3 +96,9 @@ escreve nada em `Task`. A reserva atômica em `User.gcal.lastSyncAt` e o índice
 
 JWT sem expiração, bcrypt pra senha — detalhes do contrato (payload, fluxo de
 slug) estão em `../CLAUDE.md`.
+
+## Conta
+
+Regras puras em `utils/account.js`, envio em `utils/mailer.js` (API HTTP do
+Resend, sem SDK). Rotas em `/auth`: `GET|PATCH /me`, `PUT /password`,
+`POST /forgot-password`, `POST /reset-password`.

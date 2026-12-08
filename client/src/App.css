@@ -1552,3 +1552,37 @@ body.is-task-dragging {
   color: var(--text-dim);
   text-decoration: underline;
 }
+
+/* Profile and password recovery */
+.profile-section {
+  margin-top: 20px;
+}
+
+.forgot-link {
+  align-self: flex-end;
+}
+
+@media (max-width: 899px) {
+  .header-actions .calendar-btn {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .profile-calendar {
+    display: none;
+  }
+}
+
+/* Tabs + Hoje + Perfil don't fit next to "T R I L H O" on phones: keep only the
+   logo (the name stays readable by screen readers). */
+@media (max-width: 480px) {
+  .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

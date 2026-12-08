@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { checkSlug, login, register, saveSession } from '../api/api.js';
+import { checkSlug, forgotPassword, login, register, saveSession } from '../api/api.js';
 
 const SLUG_CHECK_DELAY = 350;
 
 export default function AuthModal({ onAuthenticated }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
-  const [identifier, setIdentifier] = useState(''); // "usuario" on login, "nome" on register
+  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
+  const [identifier, setIdentifier] = useState(''); // "usuario ou e-mail" on login/forgot, "nome" on register
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -46,9 +48,11 @@ export default function AuthModal({ onAuthenticated }) {
     return () => clearTimeout(handle);
   }, [identifier, mode]);
 
-  function switchMode() {
-    setMode((m) => (m === 'login' ? 'register' : 'login'));
-    setIdentifier('');
+  function goTo(next) {
+    setMode(next);
+    if (next !== 'forgot') setIdentifier(''); // keep what was typed when asking for a reset
+    setEmail('');
+    setSent(false);
     setPassword('');
     setError('');
     setSlugInfo(null);
@@ -59,6 +63,19 @@ export default function AuthModal({ onAuthenticated }) {
     setError('');
 
     const value = identifier.trim();
+    if (mode === 'forgot') {
+      if (!value) return;
+      setSubmitting(true);
+      try {
+        await forgotPassword(value);
+        setSent(true);
+      } catch (err) {
+        setError(err.message || 'Nao foi possivel continuar.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     if (!value || !password) {
       setError(mode === 'login' ? 'Preencha usuario e senha.' : 'Preencha seu nome e uma senha.');
       return;
@@ -70,7 +87,7 @@ export default function AuthModal({ onAuthenticated }) {
 
     setSubmitting(true);
     try {
-      const data = mode === 'login' ? await login(value, password) : await register(value, password);
+      const data = mode === 'login' ? await login(value, password) : await register(value, email.trim(), password);
       saveSession(data);
       onAuthenticated(data.user);
     } catch (err) {
@@ -81,7 +98,11 @@ export default function AuthModal({ onAuthenticated }) {
   }
 
   const canSubmit =
-    identifier.trim() && password && (mode === 'login' || (slugInfo?.available && !checkingSlug));
+    mode === 'forgot'
+      ? identifier.trim()
+      : identifier.trim() &&
+        password &&
+        (mode === 'login' || (email.trim() && slugInfo?.available && !checkingSlug));
 
   return (
     <div className="modal-overlay auth-overlay">
@@ -92,24 +113,28 @@ export default function AuthModal({ onAuthenticated }) {
         </div>
 
         <div className="auth-heading">
-          <h2>{mode === 'login' ? 'Bem-vindo de volta' : 'Vamos comecar'}</h2>
+          <h2>
+            {mode === 'login' ? 'Bem-vindo de volta' : mode === 'forgot' ? 'Esqueci minha senha' : 'Vamos comecar'}
+          </h2>
           <p className="auth-subtitle">
             {mode === 'login'
               ? 'Entre para ver os compromissos da sua semana.'
-              : 'Leva menos de um minuto - sua agenda ja comeca com alguns exemplos.'}
+              : mode === 'forgot'
+                ? 'Enviamos um link para o e-mail da conta.'
+                : 'Leva menos de um minuto - sua agenda ja comeca com alguns exemplos.'}
           </p>
         </div>
 
         <form className="task-form" onSubmit={handleSubmit}>
           <label className="field">
-            <span>{mode === 'login' ? 'Usuario' : 'Seu nome'}</span>
+            <span>{mode === 'register' ? 'Seu nome' : 'Usuario ou e-mail'}</span>
             <input
               type="text"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder={mode === 'login' ? 'seu usuario' : 'como podemos te chamar?'}
+              placeholder={mode === 'register' ? 'como podemos te chamar?' : 'seu usuario ou e-mail'}
               autoFocus
-              autoComplete={mode === 'login' ? 'username' : 'name'}
+              autoComplete={mode === 'register' ? 'name' : 'username'}
             />
           </label>
 
@@ -137,27 +162,54 @@ export default function AuthModal({ onAuthenticated }) {
             </>
           )}
 
-          <label className="field">
-            <span>Senha</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === 'login' ? 'sua senha' : 'crie uma senha'}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            />
-          </label>
+          {mode === 'register' && (
+            <label className="field">
+              <span>E-mail</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="para recuperar a senha"
+                autoComplete="email"
+              />
+            </label>
+          )}
+
+          {mode !== 'forgot' && (
+            <label className="field">
+              <span>Senha</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'login' ? 'sua senha' : 'pelo menos 6 caracteres'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              />
+            </label>
+          )}
+
+          {mode === 'login' && (
+            <button type="button" className="link-btn forgot-link" onClick={() => goTo('forgot')}>
+              Esqueci minha senha
+            </button>
+          )}
+
+          {sent && <p className="calendar-note">Se existir uma conta com e-mail, enviamos um link.</p>}
 
           {error && <p className="auth-error">{error}</p>}
 
           <div className="modal-actions">
             <button type="submit" className="primary-btn" disabled={submitting || !canSubmit}>
-              {submitting ? 'Aguarde...' : mode === 'login' ? 'Entrar' : 'Criar minha conta'}
+              {submitting ? 'Aguarde...' : mode === 'login' ? 'Entrar' : mode === 'forgot' ? 'Enviar link' : 'Criar minha conta'}
             </button>
           </div>
         </form>
 
-        <button type="button" className="link-btn auth-switch" onClick={switchMode}>
+        <button
+          type="button"
+          className="link-btn auth-switch"
+          onClick={() => goTo(mode === 'login' ? 'register' : 'login')}
+        >
           {mode === 'login' ? 'Ainda nao tem conta? Criar uma agora' : 'Ja tem conta? Fazer login'}
         </button>
       </div>

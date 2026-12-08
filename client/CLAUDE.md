@@ -171,3 +171,10 @@ dias a partir do dia focado (decisão explícita do usuário, não "consertar"
 achando que devia fatiar a semana em blocos fixos). O grid CSS usa a var
 `--day-count` (setada inline em `.week-block`) em vez de `repeat(7, 1fr)`
 fixo.
+
+## Conta
+
+`AuthModal` (entrar, criar, esqueci), `CompleteAccountModal` (fixo, conta sem
+e-mail), `ProfileModal` (botão "Perfil": dados, senha, sair) e
+`ResetPasswordModal` (`?reset=`). Abaixo de 900px o botão "Agenda" sai do
+cabeçalho e fica no Perfil; até 480px o cabeçalho mostra só o logo.

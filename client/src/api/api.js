@@ -60,12 +60,32 @@ export function checkSlug(name) {
   return request(`/auth/slug-availability?name=${encodeURIComponent(name)}`);
 }
 
-export function register(name, password) {
-  return request('/auth/register', { method: 'POST', body: JSON.stringify({ name, password }) });
+export function register(name, email, password) {
+  return request('/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password }) });
 }
 
 export function login(username, password) {
   return request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+}
+
+export function getMe() {
+  return request('/auth/me');
+}
+
+export function updateMe(patch) {
+  return request('/auth/me', { method: 'PATCH', body: JSON.stringify(patch) });
+}
+
+export function changePassword(currentPassword, newPassword) {
+  return request('/auth/password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword }) });
+}
+
+export function forgotPassword(identifier) {
+  return request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ identifier }) });
+}
+
+export function resetPassword(token, password) {
+  return request('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) });
 }
 
 export function getTasks(start, end) {
