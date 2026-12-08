@@ -24,3 +24,16 @@ test('a failure never carries the key', async () => {
     message: 'Falha ao enviar e-mail (500)',
   });
 });
+
+test('the HTML version has the logo, the button and an escaped name', async () => {
+  let body;
+  await sendResetEmail({ ...message, name: '<a href="x">Ana</a>' }, async (u, o) => {
+    body = JSON.parse(o.body);
+    return new Response('{}');
+  });
+  assert.match(body.html, /<img src="https:\/\/trilho\.me\/logo-email\.png"/);
+  assert.equal(body.html.split(`href="${message.link}"`).length - 1, 2); // button + plain link
+  assert.match(body.html, /&lt;a href=&quot;x&quot;&gt;Ana/);
+  assert.doesNotMatch(body.html, /<a href="x">/);
+  assert.match(body.text, /reset=abc/); // plain text still goes along
+});

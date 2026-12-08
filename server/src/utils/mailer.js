@@ -1,4 +1,6 @@
 // Transactional e-mail through Resend's HTTP API.
+import { resetEmailHtml } from './resetEmail.js';
+
 const FROM = 'Trilho <nao-responda@trilho.me>';
 
 export async function sendResetEmail({ to, name, link }, fetchImpl = fetch) {
@@ -12,7 +14,8 @@ export async function sendResetEmail({ to, name, link }, fetchImpl = fetch) {
       from: FROM,
       to: [to],
       subject: 'Redefinir sua senha do Trilho',
-      // Plain text, so the name needs no escaping.
+      html: resetEmailHtml({ name, link }),
+      // Plain text goes along for clients that don't show HTML.
       text: `Oi, ${name}!\n\nPara criar uma senha nova, abra este link:\n${link}\n\nEle vale por 1 hora e funciona uma vez. Se não foi você que pediu, ignore este e-mail.`,
     }),
     signal: AbortSignal.timeout(8000),
