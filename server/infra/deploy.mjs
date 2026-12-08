@@ -11,7 +11,7 @@ const STACK = 'trilho-api';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 const env = dotenv.parse(readFileSync('.env'));
-for (const key of ['MONGODB_URI', 'JWT_SECRET']) {
+for (const key of ['MONGODB_URI', 'JWT_SECRET', 'RESEND_SECRET']) {
   if (!env[key]) throw new Error(`${key} ausente em server/.env`);
 }
 
@@ -58,6 +58,7 @@ aws([
   '--capabilities', 'CAPABILITY_IAM',
   '--no-fail-on-empty-changeset',
   '--parameter-overrides', `MongoUri=${env.MONGODB_URI}`, `JwtSecret=${env.JWT_SECRET}`,
+  `ResendSecret=${env.RESEND_SECRET}`,
 ]);
 
 const url = aws([

@@ -1,9 +1,11 @@
+import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { createExampleData } from '../utils/exampleData.js';
 import { slugify } from '../utils/slug.js';
 import { isValidNewPassword, loginFilter, normalizeEmail } from '../utils/account.js';
+import { sendResetEmail } from '../utils/mailer.js';
 
 const EMAIL_TAKEN = 'Esse e-mail ja esta em uso';
 const SHORT_PASSWORD = 'A senha precisa de pelo menos 6 caracteres';
@@ -159,4 +161,63 @@ export async function changePassword(req, res) {
   user.reset = undefined;
   await user.save();
   res.json({ token: signToken(user) });
+}
+
+const RESET_TTL_MS = 60 * 60 * 1000;
+const RESEND_WAIT_MS = 60 * 1000;
+const hashToken = (token) => createHash('sha256').update(token).digest('hex');
+
+// Always answers the same, so nobody can find out who has an account.
+export async function forgotPassword(req, res) {
+  const { identifier } = req.body;
+  if (typeof identifier === 'string' && identifier.trim()) {
+    const token = randomBytes(32).toString('hex');
+    const now = Date.now();
+    // One atomic step claims the send, so two requests can't both go through.
+    const user = await User.findOneAndUpdate(
+      {
+        email: { $type: 'string' },
+        ...loginFilter(identifier),
+        $or: [{ 'reset.sentAt': null }, { 'reset.sentAt': { $lt: new Date(now - RESEND_WAIT_MS) } }],
+      },
+      { reset: { tokenHash: hashToken(token), expiresAt: new Date(now + RESET_TTL_MS), sentAt: new Date(now) } },
+      { new: true }
+    );
+    if (user) {
+      const link = `${process.env.APP_URL || 'https://trilho.me'}/?reset=${token}`;
+      try {
+        // Awaited: Lambda freezes as soon as the response is sent.
+        await sendResetEmail({ to: user.email, name: user.name, link });
+      } catch (err) {
+        console.error(err.message);
+        await User.updateOne({ _id: user._id }, { $unset: { reset: 1 } });
+      }
+    }
+  }
+  res.json({ ok: true });
+}
+
+export async function resetPassword(req, res) {
+  const { token, password } = req.body;
+  if (!isValidNewPassword(password)) {
+    return res.status(400).json({ error: SHORT_PASSWORD });
+  }
+
+  // Filter and removal in one step: the link works once.
+  const user =
+    typeof token === 'string' &&
+    (await User.findOneAndUpdate(
+      { 'reset.tokenHash': hashToken(token), 'reset.expiresAt': { $gt: new Date() } },
+      {
+        $set: { passwordHash: await bcrypt.hash(password, 10) },
+        $inc: { passwordVersion: 1 },
+        $unset: { reset: 1 },
+      },
+      { new: true }
+    ));
+  if (!user) {
+    return res.status(400).json({ error: 'Link invalido ou expirado' });
+  }
+
+  res.json({ token: signToken(user), user: publicUser(user) });
 }

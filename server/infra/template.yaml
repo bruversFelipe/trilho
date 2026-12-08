@@ -8,6 +8,9 @@ Parameters:
   JwtSecret:
     Type: String
     NoEcho: true
+  ResendSecret:
+    Type: String
+    NoEcho: true
 
 Resources:
   Role:
@@ -46,6 +49,8 @@ Resources:
           DB_NAME: trilho
           MONGODB_URI: !Ref MongoUri
           JWT_SECRET: !Ref JwtSecret
+          RESEND_SECRET: !Ref ResendSecret
+          APP_URL: https://trilho.me # used in the password reset link
 
   Url:
     Type: AWS::Lambda::Url
