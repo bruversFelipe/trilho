@@ -1,0 +1,11 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "reset" }],
+      "destination": "https://app.trilho.me/",
+      "permanent": false
+    }
+  ]
+}
