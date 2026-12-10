@@ -139,6 +139,14 @@ vira uma `Task` avulsa com `externalId`.
   some; excluído no Trilho não volta (`User.gcal.dismissed`).
 - O link é segredo: nunca volta para o client nem aparece em log ou erro.
 
+## Landing page (`site/`)
+
+Página estática, texto todo no HTML, animação só como enfeite (`.js` no
+`<html>`; nada pode ficar escondido sem ele). Nada inventado (depoimento,
+número) e a Google Agenda é só leitura: não escrever "sincroniza". As perguntas
+frequentes também estão no JSON-LD: mudou uma, mude a outra (o teste cobra).
+`public/logo-email.png` é usada pelo e-mail de reset: não remover.
+
 ## Infra e produção
 
 - **App está em produção de verdade**: cliente na Vercel (`trilho.me`), API

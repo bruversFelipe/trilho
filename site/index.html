@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trilho: tarefas, pendências e agenda num lugar só</title>
+    <meta name="description" content="Organize pendências, tarefas, metas e os compromissos do Google Agenda na mesma semana. O Trilho é grátis e funciona no navegador e no celular." />
+    <link rel="canonical" href="https://trilho.me/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Trilho" />
+    <meta property="og:url" content="https://trilho.me/" />
+    <meta property="og:title" content="Trilho: tarefas, pendências e agenda num lugar só" />
+    <meta property="og:description" content="Organize pendências, tarefas, metas e os compromissos do Google Agenda na mesma semana. O Trilho é grátis e funciona no navegador e no celular." />
+    <meta property="og:image" content="https://trilho.me/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Trilho",
+      "url": "https://trilho.me/",
+      "description": "Organize pendências, tarefas, metas e os compromissos do Google Agenda na mesma semana. O Trilho é grátis e funciona no navegador e no celular.",
+      "inLanguage": "pt-BR",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "Web",
+      "image": "https://trilho.me/og.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BRL"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "O Trilho é grátis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim, o Trilho é grátis."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Funciona com o Google Agenda?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sim, só para leitura. Você cola o endereço secreto no formato iCal e os compromissos aparecem no Trilho. Nada que você faz no Trilho altera a sua agenda do Google."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Tem aplicativo para celular?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Não há app nas lojas. O Trilho funciona no navegador do celular, e você pode criar um atalho dele na tela inicial."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Esqueci a senha. E agora?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Peça um link na tela de entrada. Ele chega no e-mail da sua conta e vale por 1 hora."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quem vê as minhas tarefas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cada conta só acessa as próprias tarefas e categorias. Para excluir sua conta e seus dados, escreva para contato@trilho.me."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preload" href="/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.documentElement.classList.add('js');
+        // If the animation script never runs, show everything anyway.
+        addEventListener('load', () => window.trilhoMotion || document.documentElement.classList.remove('js'));
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="nav">
+      <a class="brand" href="/"><img src="/logo.svg" alt="" width="24" height="24" /> Trilho</a>
+      <a class="btn btn-quiet" href="https://app.trilho.me/">Entrar</a>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero" id="topo">
+        <div class="hero-copy">
+          <h1>Tudo o que você tem pra fazer, num lugar só.</h1>
+          <p class="lead">Pendências, tarefas e os compromissos do Google Agenda na mesma semana.</p>
+          <a class="btn btn-main" href="https://app.trilho.me/?criar">Criar conta</a>
+        </div>
+
+        <div class="demo" role="img" aria-label="Uma semana no Trilho: uma pendência ganha dia e hora, entra ao lado das reuniões e é concluída">
+          <div class="tray">
+            <p>Pendências</p>
+            <ul>
+              <li>Renovar o passaporte</li>
+              <li>Revisão do carro</li>
+              <li class="chip-moving" data-chip>Dentista</li>
+            </ul>
+          </div>
+          <div class="week">
+            <div class="day extra"><p><b>Seg</b> 7</p><ul><li class="ev indigo"><span>09:30</span> Reunião de equipe</li><li class="ev green"><span>18:00</span> Treino</li></ul></div>
+            <div class="day "><p><b>Ter</b> 8</p><ul><li class="ev indigo"><span>10:00</span> Revisar proposta</li><li class="ev amber"><span>14:00</span> Mercado</li></ul></div>
+            <div class="day "><p><b>Qua</b> 9</p><ul><li class="ev green"><span>12:00</span> Almoço com a Bia</li><li class="ev green moved" data-moved><span>15:00</span> Dentista</li><li class="ev indigo"><span>17:00</span> Retorno</li></ul></div>
+            <div class="day "><p><b>Qui</b> 10</p><ul><li class="ev indigo"><span>11:00</span> 1:1 com o João</li><li class="ev indigo"><span>14:00</span> Relatório</li></ul></div>
+            <div class="day extra"><p><b>Sex</b> 11</p><ul><li class="ev indigo"><span>09:00</span> Fechar o mês</li><li class="ev amber"><span>16:00</span> Presente</li></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="pendencias">
+        <div class="block-copy reveal">
+          <h2>Anote agora, escolha o dia depois</h2>
+          <p>O que ainda não tem data fica em Pendências, com filtro por categoria. Quando souber o dia, é só agendar.</p>
+          <p>Se você agendar uma pendência e o dia passar sem concluir, ela aparece em "Ficou pra trás" para remarcar.</p>
+        </div>
+        <picture class="reveal late"><source media="(max-width: 699px)" srcset="/shots/pendencias-m.webp" width="750" height="675" /><img class="shot " src="/shots/pendencias.webp" width="1100" height="449" alt="Lista de pendências do Trilho, com filtros e etiquetas das categorias Casa, Pessoal e Trabalho" loading="lazy" decoding="async" /></picture>
+      </section>
+
+      <section class="block" id="semana">
+        <div class="block-copy reveal">
+          <h2>A semana inteira, por horário</h2>
+          <p>Marque a hora, arraste para outro dia, repita nos dias que quiser. Para o que não tem hora, há o "+ todo" no topo de cada dia.</p>
+          <p>Com o endereço secreto da sua Google Agenda, os compromissos dela aparecem no Trilho. A leitura é de mão única: nada volta para o Google.</p>
+        </div>
+        <picture class="reveal late"><source media="(max-width: 699px)" srcset="/shots/semana-m.webp" width="750" height="1130" /><img class="shot " src="/shots/semana.webp" width="1600" height="1025" alt="Visão da semana no Trilho, com tarefas por horário, os todos de cada dia e as metas ao lado" loading="lazy" decoding="async" /></picture>
+      </section>
+
+      <section class="block" id="metas">
+        <div class="block-copy reveal">
+          <h2>Metas da semana e do ano</h2>
+          <p>As da semana ficam ao lado da agenda. Nas do ano, você liga tarefas à meta e a barra mostra quantas já foram concluídas.</p>
+          <ul class="goals reveal" aria-label="Exemplo de metas do ano">
+            <li><p>Ler 12 livros</p><span class="bar"><i style="--p: 0.6"></i></span><b>3/5</b></li>
+            <li><p>Tirar o inglês do papel</p><span class="bar"><i style="--p: 0.25"></i></span><b>1/4</b></li>
+          </ul>
+        </div>
+        <img class="shot tall reveal late" src="/shots/metas-semana.webp" width="600" height="860" alt="Painel de metas da semana, com uma meta concluída e duas em aberto" loading="lazy" decoding="async" />
+      </section>
+
+      <section class="block" id="celular">
+        <div class="block-copy reveal">
+          <h2>No celular, em lista</h2>
+          <p>Os dias um embaixo do outro, para ler e marcar com o polegar. Se preferir, troque para a grade.</p>
+        </div>
+        <div class="phone reveal late"><img class="shot " src="/shots/celular.webp" width="640" height="1280" alt="Trilho no celular: os dias em lista, com tarefas para marcar" loading="lazy" decoding="async" /></div>
+      </section>
+
+      <section class="faq" id="perguntas">
+        <h2>Perguntas</h2>
+        <details>
+          <summary>O Trilho é grátis?</summary>
+          <p>Sim, o Trilho é grátis.</p>
+        </details>
+        <details>
+          <summary>Funciona com o Google Agenda?</summary>
+          <p>Sim, só para leitura. Você cola o endereço secreto no formato iCal e os compromissos aparecem no Trilho. Nada que você faz no Trilho altera a sua agenda do Google.</p>
+        </details>
+        <details>
+          <summary>Tem aplicativo para celular?</summary>
+          <p>Não há app nas lojas. O Trilho funciona no navegador do celular, e você pode criar um atalho dele na tela inicial.</p>
+        </details>
+        <details>
+          <summary>Esqueci a senha. E agora?</summary>
+          <p>Peça um link na tela de entrada. Ele chega no e-mail da sua conta e vale por 1 hora.</p>
+        </details>
+        <details>
+          <summary>Quem vê as minhas tarefas?</summary>
+          <p>Cada conta só acessa as próprias tarefas e categorias. Para excluir sua conta e seus dados, escreva para contato@trilho.me.</p>
+        </details>
+      </section>
+
+      <section class="end" id="fim">
+        <h2>Sua semana começa aqui</h2>
+        <a class="btn btn-main" href="https://app.trilho.me/?criar">Criar conta</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Trilho</span>
+      <a href="/privacidade">Privacidade</a>
+      <a href="mailto:contato@trilho.me">contato@trilho.me</a>
+    </footer>
+  </body>
+</html>

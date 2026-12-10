@@ -4,7 +4,8 @@ import { checkSlug, forgotPassword, login, register, saveSession } from '../api/
 const SLUG_CHECK_DELAY = 350;
 
 export default function AuthModal({ onAuthenticated }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
+  // The landing page's "Criar conta" opens the app with ?criar.
+  const [mode, setMode] = useState(() => (new URLSearchParams(window.location.search).has('criar') ? 'register' : 'login')); // | 'forgot'
   const [identifier, setIdentifier] = useState(''); // "usuario ou e-mail" on login/forgot, "nome" on register
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
