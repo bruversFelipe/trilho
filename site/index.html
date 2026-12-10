@@ -85,6 +85,14 @@
     </script>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <script>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.documentElement.classList.add('js');
+        // If the animation script never runs, show everything anyway.
+        addEventListener('load', () => window.trilhoMotion || document.documentElement.classList.remove('js'));
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
   </head>
   <body>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -108,6 +116,7 @@
             <ul>
               <li>Renovar o passaporte</li>
               <li>Revisão do carro</li>
+              <li class="chip-moving" data-chip>Dentista</li>
             </ul>
           </div>
           <div class="week">
@@ -121,38 +130,41 @@
       </section>
 
       <section class="block" id="pendencias">
-        <div class="block-copy">
+        <div class="block-copy reveal">
           <h2>Anote agora, escolha o dia depois</h2>
           <p>O que ainda não tem data fica em Pendências, separado por categoria. Quando souber o dia, é só agendar.</p>
           <p>Se o dia passar e você não concluir, a tarefa aparece em "Ficou pra trás" para você remarcar.</p>
         </div>
-        <picture><source media="(max-width: 699px)" srcset="/shots/pendencias-m.webp" width="750" height="675" /><img class="shot " src="/shots/pendencias.webp" width="1100" height="449" alt="Lista de pendências do Trilho, separadas pelas categorias Casa, Pessoal e Trabalho" loading="lazy" decoding="async" /></picture>
+        <picture class="reveal late"><source media="(max-width: 699px)" srcset="/shots/pendencias-m.webp" width="750" height="675" /><img class="shot " src="/shots/pendencias.webp" width="1100" height="449" alt="Lista de pendências do Trilho, separadas pelas categorias Casa, Pessoal e Trabalho" loading="lazy" decoding="async" /></picture>
       </section>
 
       <section class="block" id="semana">
-        <div class="block-copy">
+        <div class="block-copy reveal">
           <h2>A semana inteira, por horário</h2>
           <p>Marque a hora, arraste para outro dia, repita nos dias que quiser. Para o que não tem hora, há o "+ todo" no topo de cada dia.</p>
           <p>Com o endereço secreto da sua Google Agenda, os compromissos dela aparecem no Trilho. A leitura é de mão única: nada volta para o Google.</p>
         </div>
-        <picture><source media="(max-width: 699px)" srcset="/shots/semana-m.webp" width="750" height="1130" /><img class="shot " src="/shots/semana.webp" width="1600" height="1025" alt="Visão da semana no Trilho, com tarefas por horário, os todos de cada dia e as metas ao lado" loading="lazy" decoding="async" /></picture>
+        <picture class="reveal late"><source media="(max-width: 699px)" srcset="/shots/semana-m.webp" width="750" height="1130" /><img class="shot " src="/shots/semana.webp" width="1600" height="1025" alt="Visão da semana no Trilho, com tarefas por horário, os todos de cada dia e as metas ao lado" loading="lazy" decoding="async" /></picture>
       </section>
 
       <section class="block" id="metas">
-        <div class="block-copy">
+        <div class="block-copy reveal">
           <h2>Metas da semana e do ano</h2>
           <p>As da semana ficam ao lado da agenda. Nas do ano, você liga tarefas à meta e a barra mostra quantas já foram concluídas.</p>
-          <picture><source media="(max-width: 699px)" srcset="/shots/metas-ano-m.webp" width="750" height="345" /><img class="shot " src="/shots/metas-ano.webp" width="1100" height="196" alt="Duas metas do ano com barra de progresso, em 3 de 5 e 1 de 4" loading="lazy" decoding="async" /></picture>
+          <ul class="goals reveal" aria-label="Exemplo de metas do ano">
+            <li><p>Ler 12 livros</p><span class="bar"><i style="--p: 0.6"></i></span><b>3/5</b></li>
+            <li><p>Tirar o inglês do papel</p><span class="bar"><i style="--p: 0.25"></i></span><b>1/4</b></li>
+          </ul>
         </div>
-        <img class="shot tall" src="/shots/metas-semana.webp" width="600" height="860" alt="Painel de metas da semana, com uma meta concluída e duas em aberto" loading="lazy" decoding="async" />
+        <img class="shot tall reveal late" src="/shots/metas-semana.webp" width="600" height="860" alt="Painel de metas da semana, com uma meta concluída e duas em aberto" loading="lazy" decoding="async" />
       </section>
 
       <section class="block" id="celular">
-        <div class="block-copy">
+        <div class="block-copy reveal">
           <h2>No celular, em lista</h2>
           <p>Os dias um embaixo do outro, para ler e marcar com o polegar. Se preferir, troque para a grade.</p>
         </div>
-        <div class="phone"><img class="shot " src="/shots/celular.webp" width="640" height="1280" alt="Trilho no celular: os dias em lista, com tarefas para marcar" loading="lazy" decoding="async" /></div>
+        <div class="phone reveal late"><img class="shot " src="/shots/celular.webp" width="640" height="1280" alt="Trilho no celular: os dias em lista, com tarefas para marcar" loading="lazy" decoding="async" /></div>
       </section>
 
       <section class="faq" id="perguntas">
