@@ -36,3 +36,12 @@ test('portuguese pages with a contact, and no promise of sync', () => {
 test('keeps serving the logo the reset e-mail points to', () => {
   assert.ok(existsSync(new URL('../public/logo-email.png', import.meta.url)));
 });
+
+test('the backlog copy matches what the app does', () => {
+  const text = flat(home);
+  // Categories filter the list and tag each item; the list is not grouped by them.
+  assert.doesNotMatch(text, /separad[oa]s? (por|pelas) categoria/i);
+  assert.ok(text.includes('com filtro por categoria'));
+  // Only tasks that came from Pendências ever show up as overdue.
+  assert.ok(text.includes('Se você agendar uma pendência e o dia passar sem concluir'));
+});
