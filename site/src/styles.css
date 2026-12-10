@@ -2,6 +2,9 @@
 @import '@fontsource/inter/latin-600.css';
 @import '@fontsource/inter/latin-700.css';
 
+/* Arial resized to Inter's metrics, so text doesn't move when the web font arrives. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.4%; ascent-override: 90%; descent-override: 22.5%; line-gap-override: 0%; }
+
 :root {
   --ink: #1c1917;
   --soft: #57534e;
@@ -15,7 +18,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 Inter, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 Inter, 'Inter Fallback', system-ui, sans-serif; }
 img { max-width: 100%; height: auto; }
 a { color: inherit; }
 ul { margin: 0; padding: 0; }
