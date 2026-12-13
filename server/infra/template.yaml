@@ -50,7 +50,7 @@ Resources:
           MONGODB_URI: !Ref MongoUri
           JWT_SECRET: !Ref JwtSecret
           RESEND_SECRET: !Ref ResendSecret
-          APP_URL: https://trilho.me # used in the password reset link
+          APP_URL: https://app.trilho.me # used in the password reset link
 
   Url:
     Type: AWS::Lambda::Url

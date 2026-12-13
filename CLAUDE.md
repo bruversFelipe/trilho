@@ -149,7 +149,7 @@ frequentes também estão no JSON-LD: mudou uma, mude a outra (o teste cobra).
 
 ## Infra e produção
 
-- **App está em produção de verdade**: cliente na Vercel (`trilho.me`), API
+- **App está em produção de verdade**: cliente na Vercel (`app.trilho.me`), API
   numa AWS Lambda (Function URL, stack
   `trilho-api`, `us-east-1`; publicar com `npm run deploy` em `server/`),
   mesmo cluster MongoDB Atlas. `DB_NAME` local é **`trilho_dev`**,

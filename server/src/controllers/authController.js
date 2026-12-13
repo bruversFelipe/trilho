@@ -184,7 +184,7 @@ export async function forgotPassword(req, res) {
       { new: true }
     );
     if (user) {
-      const link = `${process.env.APP_URL || 'https://trilho.me'}/?reset=${token}`;
+      const link = `${process.env.APP_URL || 'https://app.trilho.me'}/?reset=${token}`;
       try {
         // Awaited: Lambda freezes as soon as the response is sent.
         await sendResetEmail({ to: user.email, name: user.name, link });
