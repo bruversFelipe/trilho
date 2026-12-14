@@ -24,10 +24,11 @@ test('the buttons open the app, signup straight in signup mode', () => {
   assert.match(home, /href="https:\/\/app\.trilho\.me\/"[^>]*>\s*Entrar/);
 });
 
-test('portuguese pages with a contact, and no promise of sync', () => {
+test('portuguese pages, no dead contact address, no promise of sync', () => {
   for (const page of [home, privacy]) {
     assert.match(page, /<html lang="pt-BR">/);
-    assert.ok(page.includes('contato@trilho.me'));
+    // trilho.me receives no e-mail: never publish an address on it.
+    assert.doesNotMatch(page, /mailto:|contato@/);
     assert.doesNotMatch(page, /sincroniz/i);
     assert.ok(!page.includes('—'), 'no em-dash');
   }
