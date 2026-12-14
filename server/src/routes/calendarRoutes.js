@@ -5,8 +5,8 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 const router = Router();
 
 router.get('/', asyncHandler(getCalendar));
-router.put('/', asyncHandler(saveCalendar));
-router.delete('/', asyncHandler(removeCalendar));
+router.put('/:provider', asyncHandler(saveCalendar));
+router.delete('/:provider', asyncHandler(removeCalendar));
 router.post('/sync', asyncHandler(syncCalendar));
 
 export default router;

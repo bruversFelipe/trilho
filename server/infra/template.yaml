@@ -42,7 +42,7 @@ Resources:
       Code: ../.build/app
       Role: !GetAtt Role.Arn
       MemorySize: 1024 # parsing a large calendar needs memory and CPU (both scale together)
-      Timeout: 15
+      Timeout: 30 # two calendar feeds, up to 8s each
       Environment:
         Variables:
           NODE_ENV: production

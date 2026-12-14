@@ -85,11 +85,14 @@ Recorrência desligada sempre por `disableRecurrence`, que preserva
   `taskRoutes`. Regras puras em `utils/backlog.js` (`splitBacklog`) e
   `utils/goals.js` (`withProgress`).
 
-## Google Agenda
+## Agendas externas (Google e Outlook)
 
 `utils/ical.js` (feed → ocorrências) e `utils/calendarSync.js` (diferença) são
 puros; `controllers/calendarController.js` busca e aplica. Feed ilegível não
-escreve nada em `Task`. A reserva atômica em `User.gcal.lastSyncAt` e o índice
+escreve nada em `Task`. Os provedores ficam em `PROVIDERS`
+(`google` → `User.gcal`, `outlook` → `User.outlook`) e sincronizam um depois do
+outro; `gcal.dismissed` vale pros dois. A reserva atômica em
+`<campo>.lastSyncAt` e o índice
 único `{ userId, externalId }` evitam duplicata.
 
 ## Autenticação

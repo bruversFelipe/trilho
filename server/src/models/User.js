@@ -20,7 +20,13 @@ const userSchema = new mongoose.Schema({
     url: { type: String, default: null },
     lastSyncAt: { type: Date, default: null },
     lastError: { type: String, default: null },
-    dismissed: { type: [String], default: [] }, // externalIds deleted in Trilho
+    dismissed: { type: [String], default: [] }, // externalIds deleted in Trilho (any calendar)
+  },
+  // Published Outlook calendar, same rules: `url` is a secret.
+  outlook: {
+    url: { type: String, default: null },
+    lastSyncAt: { type: Date, default: null },
+    lastError: { type: String, default: null },
   },
 });
 
