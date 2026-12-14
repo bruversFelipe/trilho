@@ -32,7 +32,7 @@ export async function fetchFeed(url, fetchImpl = fetch) {
       if (size > MAX_BYTES) throw new Error();
       chunks.push(chunk);
     }
-    return Buffer.concat(chunks).toString('utf8');
+    return Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/, '');
   } catch {
     throw new Error(READ_ERROR);
   }

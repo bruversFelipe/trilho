@@ -72,3 +72,8 @@ test('unknown provider is a 404 and writes nothing', async () => {
   assert.equal(update.mock.callCount(), 0);
   mock.restoreAll();
 });
+
+test('drops the byte-order mark that would make the feed unreadable', async () => {
+  const text = await fetchFeed(URL_, async () => new Response('\uFEFFBEGIN:VCALENDAR'));
+  assert.equal(text, 'BEGIN:VCALENDAR');
+});
