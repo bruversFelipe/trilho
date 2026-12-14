@@ -105,3 +105,13 @@ test('occurrences long before the window are not expanded', () => {
   }
   assert.ok(formatted < 500, `formatted ${formatted} times`);
 });
+
+test('reads Outlook time zones named the Windows way', () => {
+  const zone = 'E. South America Standard Time';
+  const tz = [
+    'BEGIN:VTIMEZONE', `TZID:${zone}`, 'BEGIN:STANDARD', 'DTSTART:16010101T000000',
+    'TZOFFSETFROM:-0300', 'TZOFFSETTO:-0300', 'END:STANDARD', 'END:VTIMEZONE',
+  ].join('\r\n');
+  const [e] = parse(tz, vevent(`DTSTART;TZID=${zone}:20261210T150000`, `DTEND;TZID=${zone}:20261210T160000`));
+  assert.deepEqual([day(e), e.startTime, e.endTime], ['2026-12-10', '15:00', '16:00']);
+});

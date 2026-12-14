@@ -30,7 +30,7 @@ do Outlook aparecem sozinhos, sem digitar duas vezes.
 - Mesmas regras do Google: janela −7/+90, fuso `America/Sao_Paulo`, campos que
   vêm da agenda, excluído no Trilho não volta, desconectar mantém o importado.
 - Link é segredo. Servidor só busca HTTPS nos hosts conhecidos do Outlook
-  (`outlook.office365.com`, `outlook.office.com`, `outlook.live.com`, caminho
+  (`outlook.office365.com`, `outlook.office.com`, `outlook.live.com`, `outlook.cloud.microsoft`, caminho
   de calendário publicado `.ics`).
 - Quem já tem o Google conectado continua sem precisar refazer nada.
 
