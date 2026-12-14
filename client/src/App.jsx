@@ -105,7 +105,7 @@ function App() {
     };
   }, [refreshKey, authUser]);
 
-  // Pull Google Calendar changes on open and when coming back to the tab. Runs in
+  // Pull external calendar changes on open and when coming back to the tab. Runs in
   // the background; the server limits how often it really syncs.
   useEffect(() => {
     if (!authUser) return;
