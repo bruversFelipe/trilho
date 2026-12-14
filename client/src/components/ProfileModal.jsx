@@ -151,7 +151,7 @@ export default function ProfileModal({ onClose, onSaved, onLogout, onOpenCalenda
 
         {/* The header has no room for this one on phones. */}
         <button type="button" className="link-btn auth-switch profile-section profile-calendar" onClick={onOpenCalendar}>
-          Google Agenda
+          Agendas
         </button>
 
         <button type="button" className="link-btn auth-switch profile-section" onClick={onLogout}>

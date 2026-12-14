@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isGoogleIcalUrl, planSync } from './calendarSync.js';
+import { isGoogleIcalUrl, isOutlookIcsUrl, planSync } from './calendarSync.js';
 
 const d = (s) => new Date(`${s}T00:00:00Z`);
 const event = (extra) => ({
@@ -54,4 +54,26 @@ test('accepts only Google iCal links', () => {
 test('an empty feed does not wipe the imported tasks', () => {
   const existing = [task(), task({ _id: 't2', externalId: 'b' })];
   assert.deepEqual(plan({ existing }), { ...none, suspicious: true });
+});
+
+test('accepts only published Outlook ICS links', () => {
+  const path = '/owa/calendar/abc%40empresa.com/def123/calendar.ics';
+  for (const host of ['outlook.office365.com', 'outlook.office.com', 'outlook.live.com', 'outlook.cloud.microsoft']) {
+    assert.equal(isOutlookIcsUrl(`https://${host}${path}`), true, host);
+  }
+  for (const bad of [
+    `http://outlook.office365.com${path}`,
+    `https://outlook.office365.com.evil.com${path}`,
+    `https://user@outlook.office365.com${path}`,
+    `https://outlook.office365.com:8443${path}`,
+    'https://outlook.office365.com/owa/calendar/abc/def/calendar.html',
+    'https://outlook.office365.com/mail/calendar.ics',
+    null,
+  ]) assert.equal(isOutlookIcsUrl(bad), false, String(bad));
+});
+
+test('an event owned by the other connected calendar is left alone', () => {
+  const input = { events: [event({ title: 'Outro nome' })], existing: [task({ externalSource: 'g' })] };
+  assert.deepEqual(plan({ ...input, others: ['g'] }), none);
+  assert.equal(plan(input).update[0].fields.externalSource, 's'); // other one disconnected: adopt it
 });

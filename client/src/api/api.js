@@ -137,12 +137,12 @@ export function getCalendar() {
   return request('/calendar');
 }
 
-export function saveCalendar(url) {
-  return request('/calendar', { method: 'PUT', body: JSON.stringify({ url }) });
+export function saveCalendar(provider, url) {
+  return request(`/calendar/${provider}`, { method: 'PUT', body: JSON.stringify({ url }) });
 }
 
-export function removeCalendar() {
-  return request('/calendar', { method: 'DELETE' });
+export function removeCalendar(provider) {
+  return request(`/calendar/${provider}`, { method: 'DELETE' });
 }
 
 export function syncCalendar() {

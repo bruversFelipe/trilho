@@ -81,7 +81,8 @@ entre eles.
     outro ano" em vez de ser perdido no save.
   - **"Voltar pras pendencias"** quando `task.scheduledFromBacklog` (manda o
     payload com `date: null`).
-- `CalendarSettings.jsx` — modal que conecta ou desconecta a Google Agenda.
+- `CalendarSettings.jsx` — modal "Agendas", um bloco por provedor
+  (Google Agenda e Outlook) que conecta ou desconecta.
   Abre pelo botão "Agenda" do header; até 640px o header não tem espaço e a
   entrada é o link no fim da aba Pendências. O `App` chama `POST /calendar/sync` ao autenticar
   e quando a aba volta a ficar visível.

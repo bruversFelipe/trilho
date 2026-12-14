@@ -213,7 +213,7 @@ export default function BacklogView({
         onAdd={(title) => onAddPending(title, filterCategory)}
       />
       <button type="button" className="link-btn calendar-link" onClick={onOpenCalendar}>
-        Google Agenda
+        Agendas
       </button>
     </section>
   );
