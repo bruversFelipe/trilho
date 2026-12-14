@@ -127,16 +127,18 @@ está** (decisão de 2026-11-24): presa na semana, no `GoalsPanel`.
 - `POST /tasks` sem `date` (ou `date: null`) cria pendência. `goalId` opcional
   em `POST`/`PUT`.
 
-## Google Agenda (link iCal, mão única)
+## Google Agenda e Outlook (link iCal, mão única)
 
-Decisões de 2026-12-07 (spec em `docs/superpowers/specs/`). Cada ocorrência
-vira uma `Task` avulsa com `externalId`.
+Decisões de 2026-12-07 e 2026-12-14 (specs em `docs/superpowers/specs/`). Cada
+ocorrência vira uma `Task` avulsa com `externalId`. Um link por provedor, os
+dois ao mesmo tempo; a mesma reunião (mesmo identificador) vira uma tarefa só.
 
-- Do Google (sobrescritos a cada sync): título, data, horário, dia inteiro.
+- Da agenda (sobrescritos a cada sync): título, data, horário, dia inteiro.
   Do Trilho (nunca tocados): concluído, categoria, meta do ano e a descrição
   depois da criação.
-- Janela de hoje −7 a +90 dias, fuso `America/Sao_Paulo`. Cancelado no Google
-  some; excluído no Trilho não volta (`User.gcal.dismissed`).
+- Janela de hoje −7 a +90 dias, fuso `America/Sao_Paulo`. Cancelado na agenda
+  some; excluído no Trilho não volta (`User.gcal.dismissed`, vale
+  pros dois).
 - O link é segredo: nunca volta para o client nem aparece em log ou erro.
 
 ## Landing page (`site/`)
